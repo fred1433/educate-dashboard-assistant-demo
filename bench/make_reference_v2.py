@@ -72,6 +72,9 @@ DECLINE.update({i: (["other_period"], ["cannot"]) for i in (47, 48, 49, 50)})
 DECLINE.update({i: (["no_target"], ["cannot"]) for i in (51, 52)})
 DECLINE.update({i: (["not_in_table"], ["cannot"]) for i in (53, 54, 55, 56, 57)})
 DECLINE.update({i: (["clarify"], ["clarify"]) for i in (58, 59, 60)})
+# rule 4 of the scorer: a gap counts in either sign when the question does not say which way.
+# Question 22 asks how many points separate two regions; bench/reference.json had abs false for it.
+ABS = {22}
 RULINGS = {
     21: {"which_of_two": "TORORO",
          "why": "The question asks which of two districts is higher. Naming Tororo with its right share answers it; "
@@ -100,7 +103,7 @@ def main():
             if r1["kind"] in ("value", "count"):
                 ind["*"] = r1["value"]
             e["indicator"] = ind
-            e["abs"] = bool(r1.get("abs"))
+            e["abs"] = bool(r1.get("abs")) or i in ABS
         if i in RULINGS:
             e["ruling"] = RULINGS[i]
         out[i] = e

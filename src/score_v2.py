@@ -176,7 +176,8 @@ def judge(ans, ref2, approach):
         return "failed", "declined_answerable" if kind not in ("abstain", "undefined") else "reason_does_not_fit"
     if kind in ("abstain", "undefined"):
         return "wrong", "figure_where_none_due"
-    _, names_ok = score.judge({"numbers": nums, "names": names}, ref2["v1"])
+    v1ref = dict(ref2["v1"], abs=ref2.get("abs", False)) if "abs" in ref2 else ref2["v1"]  # rule 4 also for the v1 check
+    _, names_ok = score.judge({"numbers": nums, "names": names}, v1ref)
     if not names_ok and ruling.get("which_of_two"):
         names_ok = names[:1] == [ruling["which_of_two"]]
     if not names_ok:

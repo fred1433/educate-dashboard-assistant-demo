@@ -55,12 +55,12 @@ def summarize():
 
 
 def tables(s):
-    lines = ["| Run | Correct | Wrong | Asked back or declined, fitting reason | Failed or unusable | Wrong / answers given | Answerable resolved | Held out, never read (22): correct, wrong |",
+    lines = ["| Run | Correct | Wrong | Asked back or declined, fitting reason | Failed or unusable | Wrong / answers given | Answerable resolved | Held out, not read before the final runs (22): resolved; wrong |",
              "|---|---|---|---|---|---|---|---|"]
     for run, r in s.items():
         a, h = r["v2"]["all"], r["v2"]["heldout_unseen"]
         lines.append(f"| {r['label']}, {APPROACH[r['approach']]} | {a['correct']} | {a['wrong']} | {a['declined']} | {a['failed']} | "
-                     f"{a['wrong']} / {a['given']} | {a['resolved']} / {a['answerable']} | {h['correct']}, {h['wrong']} |")
+                     f"{a['wrong']} / {a['given']} | {a['resolved']} / {a['answerable']} | {h['resolved']} / {h['answerable']}; wrong: {h['wrong']} of {h['given']} given |")
     lines += ["", "| Run | Failed: error | Failed: empty or NULL result | Failed: answerable question declined | Failed: reason does not fit |", "|---|---|---|---|---|"]
     for run, r in s.items():
         f = r["v2"]["all"]["failed_by"]
@@ -70,11 +70,29 @@ def tables(s):
         b, a = r["v2_before_fix"]["all"], r["v2"]["all"]
         lines.append(f"| {r['label']}, {APPROACH[r['approach']]} | {b['correct']}, {b['wrong']}, {b['declined']}, {b['failed']} | "
                      f"{a['correct']}, {a['wrong']}, {a['declined']}, {a['failed']} |")
-    lines += ["", "| Run | v1 (history): wrong / given | v1: answerable resolved | v2 before fix: wrong / given | v2 before fix: resolved |", "|---|---|---|---|---|"]
+    lines += ["", "| Run | v1 (history): wrong / given | v1: answerable resolved |", "|---|---|---|"]
     for run, r in s.items():
-        v1, b = r["v1_history"]["all"], r["v2_before_fix"]["all"]
-        lines.append(f"| {r['label']}, {APPROACH[r['approach']]} | {v1['wrong']} / {v1['given']} | {v1['resolved']} / {v1['answerable']} | {b['wrong']} / {b['given']} | {b['resolved']} / {b['answerable']} |")
+        v1 = r["v1_history"]["all"]
+        lines.append(f"| {r['label']}, {APPROACH[r['approach']]} | {v1['wrong']} / {v1['given']} | {v1['resolved']} / {v1['answerable']} |")
     return "\n".join(lines)
+
+
+# wrong answers on answerable questions that come only from the denominator: shares over all candidates instead of
+# candidates who sat (candidates minus Division X), the denominator the prompt gives and UNEB prints (read in results/raw/)
+DENOM_ONLY = {"Qwen2.5-Coder-7B-Instruct-4bit__text2sql": [2, 4, 6, 12, 15, 19, 21, 24, 27, 70],
+              "Qwen3.5-4B-MLX-4bit__text2sql": [4, 12, 27]}
+
+
+def denominator_sentence(s):
+    ref = score_v2.load_ref()
+    parts = []
+    for run, ids in DENOM_ONLY.items():
+        r = s[run]
+        wrong = [i for i in r["v2"]["all"]["ids"].get("wrong", []) if ref[i]["kind"] not in ("abstain", "undefined")]
+        assert set(ids) <= set(wrong), (run, ids, wrong)
+        parts.append(f"{len(ids)} of {r['label']}'s {len(wrong)}")
+    return (f"With text-to-SQL, {parts[0]} wrong answers on answerable questions, and {parts[1]}, divide by all candidates although the prompt gives UNEB's "
+            "denominator, candidates minus Division X: Moroto comes out at 3.0% ungraded where UNEB prints 3.1%.")
 
 
 MISSING = {61: "an unweighted mean of district shares", 63: "the number of districts", 66: "the share of girls among all candidates"}
@@ -101,7 +119,7 @@ def decision(s):
          "A few questions out of 72 cannot rank them."],
         ["Why validated queries first",
          "Every figure is computed by code, with its definition and source page; a wrong answer is a wrong choice of measure or place, and the slip names the one it computed. "
-         "Text-to-SQL wrong answers include shares over the wrong denominator, which look plausible and are off by a fraction of a point. Its read-only controls stop writes, not a wrong measure."],
+         + denominator_sentence(s) + " Such answers look plausible and are off by a fraction of a point. The read-only controls stop writes, not a wrong measure."],
         ["What the 4-billion model left unresolved",
          f"With validated queries, {len(unresolved)} of {sem['answerable']} answerable questions. {len(plan_side)} come from building the plan "
          f"(questions {sep(plan_side)}): a wrong measure, comparison or structure. {len(missing)} ask for what the validated queries do not hold yet "

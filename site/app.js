@@ -225,7 +225,7 @@
     s.append(el('p', { class: 'slip-q', text: run.q }));
     s.append(el('p', { class: 'ask-back', text: 'The code asks back' }));
     s.append(el('p', { class: 'why', text: run.text }));
-    s.append(el('p', { class: 'why-note', text: 'The model returned “clarify”; this question is the code’s fixed text, not the model’s. Its own words are in the trace below.' }));
+    s.append(el('p', { class: 'why-note', text: 'The model’s own words are in the trace below.' }));
     const opts = el('div', { class: 'opts' });
     run.options.forEach((o) => {
       const b = el('button', { type: 'button', class: 'opt', text: o.q });
@@ -346,11 +346,11 @@
       const fparts = [[f.error, 'error', 'errors'], [f.empty, 'empty result', 'empty results'], [f.declined_answerable, 'answerable declined', 'answerable declined'], [f.reason_does_not_fit, 'reason that does not fit', 'reasons that do not fit']]
         .filter(([n]) => n).map(([n, one, many]) => plural(n, one, many));
       const tr = el('tr', {}, el('th', { scope: 'row' }, run.label, el('small', { text: run.sub })),
-        el('td', { class: 'lead', 'data-l': cols[0] }, `${a.correct}`, el('small', { text: `held out, never read: ${h.correct} of ${h.n}` })),
+        el('td', { class: 'lead', 'data-l': cols[0] }, `${a.correct}`),
         el('td', { 'data-l': cols[1] }, `${a.wrong}`, el('small', { text: `of ${a.given} answers given; ${a.wrong_where_none_due} where none was due` })),
         el('td', { 'data-l': cols[2] }, `${a.declined}`, el('small', { text: `of ${a.unanswerable} questions the table cannot answer` })),
         el('td', { 'data-l': cols[3] }, `${a.failed}`, el('small', { text: fparts.join(', ') || 'none' })),
-        el('td', { 'data-l': cols[4] }, `${a.resolved} / ${a.answerable}`, el('small', { text: `held out, never read: ${h.resolved} / ${h.answerable}` })));
+        el('td', { 'data-l': cols[4] }, `${a.resolved} / ${a.answerable}`, el('small', { text: `held out, not read before the final runs: ${h.resolved} / ${h.answerable}` })));
       body.append(tr);
     });
     t.append(head, body);

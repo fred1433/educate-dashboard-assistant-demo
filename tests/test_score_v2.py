@@ -96,6 +96,8 @@ check("Tororo named with Mbale's share is wrong (ruling 21 still checks the figu
 check("Mbale alone is wrong", sql(21, ["district", "share"], [["MBALE", REF2[21]["indicator"]["MBALE"]]])[0] == "wrong")
 c, n, d = REF2[22]["indicator"]["Central"], REF2[22]["indicator"]["Northern"], REF2[22]["indicator"]["*"]
 check("Q22 rows repeated with the regional shares swapped is wrong", sql(22, ["central_div1_share", "northern_div1_share", "difference"], [[n, c, d]] * 135)[0] == "wrong")
+check("Q22 gap given as a negative number is right (rule 4: either sign when the question does not say which way)",
+      sql(22, ["central_div1_share", "northern_div1_share", "difference"], [[c, n, -d]])[0] == "correct")
 dump = [[x] for (x,) in con.execute("SELECT div1_total*1.0/sat_total FROM district_results")]
 check("a dump of all 135 shares that contains Kasese's is wrong", sql(2, ["share"], dump)[0] == "wrong")
 nat_bad = g("SELECT SUM(divu_total)*1.0/SUM(candidates) FROM district_results")

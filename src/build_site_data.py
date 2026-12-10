@@ -19,7 +19,7 @@ CAT_LABEL = {"value": "District figures", "aggregate": "Region and national", "r
              "trap_scope": "Outside the table", "ambiguous": "Ambiguous", "definition": "Definitions"}
 CAT_ORDER = ["value", "aggregate", "compare", "rank", "vs_national", "threshold", "gender", "ratio", "trap_zero", "definition",
              "reformulation", "trap_div0", "trap_place", "trap_period", "trap_target", "trap_scope", "ambiguous"]
-CAT_SHORT = {"value": "District", "aggregate": "Region", "compare": "Pairs", "rank": "Rank", "vs_national": "Nat.",
+CAT_SHORT = {"value": "District", "aggregate": "Region / national", "compare": "Pairs", "rank": "Rank", "vs_national": "Nat.",
              "threshold": "Cut-off", "gender": "Sex", "ratio": "Ratio", "trap_zero": "Zeros", "definition": "Definition",
              "reformulation": "Odd wording", "trap_div0": "÷0", "trap_place": "Places", "trap_period": "Years",
              "trap_target": "Target", "trap_scope": "Outside", "ambiguous": "Vague"}

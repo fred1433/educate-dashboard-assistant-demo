@@ -9,7 +9,7 @@
  ],
  [
   "Why validated queries first",
-  "Every figure is computed by code, with its definition and source page; a wrong answer is a wrong choice of measure or place, and the slip names the one it computed. Text-to-SQL wrong answers include shares over the wrong denominator, which look plausible and are off by a fraction of a point. Its read-only controls stop writes, not a wrong measure."
+  "Every figure is computed by code, with its definition and source page; a wrong answer is a wrong choice of measure or place, and the slip names the one it computed. With text-to-SQL, 10 of Qwen2.5-Coder-7B-Instruct's 13 wrong answers on answerable questions, and 3 of Qwen3.5-4B's 6, divide by all candidates although the prompt gives UNEB's denominator, candidates minus Division X: Moroto comes out at 3.0% ungraded where UNEB prints 3.1%. Such answers look plausible and are off by a fraction of a point. The read-only controls stop writes, not a wrong measure."
  ],
  [
   "What the 4-billion model left unresolved",

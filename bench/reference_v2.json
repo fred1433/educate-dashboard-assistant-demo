@@ -1098,7 +1098,7 @@
    "Northern": 0.043041399837647695,
    "*": 0.13154218810660728
   },
-  "abs": false,
+  "abs": true,
   "ruling": {
    "collapse_identical_rows": true,
    "why": "Text-to-SQL repeated one correct row 135 times. Identical rows are collapsed before the figures are read; a single row with the right gap and the two right regional shares is then an answer, not a dump."

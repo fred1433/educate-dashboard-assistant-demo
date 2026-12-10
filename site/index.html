@@ -66,7 +66,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="bench-title">The register: <span data-k="nq">72</span> questions, four runs, every mark checked</h2>
-        <p class="sub"><span data-k="nq">72</span> questions were fixed in advance. Of <span data-k="nheld">24</span> reserved questions, two were inspected during a smoke test; results on the remaining <span data-k="nunseen">22</span> are reported separately. Reference answers come from SQL written by hand, apart from the code under test. Traps included: places missing from the table, other years, targets, real zeros, a division by zero, ambiguous wording.</p>
+        <p class="sub"><span data-k="nq">72</span> questions were fixed in advance. Of <span data-k="nheld">24</span> reserved questions, two were inspected during a smoke test; results on the remaining <span data-k="nunseen">22</span> are reported separately. They were not read before the final runs; the ruling on question 21 and the validator fix (question 72) came after reading all outputs. Reference answers come from SQL written by hand, apart from the code under test. Traps included: places missing from the table, other years, targets, real zeros, a division by zero, ambiguous wording.</p>
       </div>
       <div class="ways">
         <p><b>Two ways to reach the numbers, same model, same questions.</b></p>
@@ -83,7 +83,7 @@
       <div class="detail" id="detail" aria-live="polite" hidden></div>
       <div class="tally-wrap">
         <table class="tally" id="tally">
-          <caption>Out of <span data-k="nq">72</span> questions per run. A wrong answer is any figure or name that differs from the reference, including an answer given where none exists. Every figure is checked against the measure asked, for the place or column it is attached to (scorer v2; the first scorer’s marks are kept in the repository).</caption>
+          <caption>Out of <span data-k="nq">72</span> questions per run. A wrong answer is any figure or name that differs from the reference, including an answer given where none exists. Every figure is checked against the measure asked, for the place or column it is attached to (scorer v2; the first scorer’s marks are kept in the repository). Both prompts list what the table does not hold and say when to ask back or decline: the third column measures how well a model follows that instruction.</caption>
         </table>
       </div>
       <div class="fix-note" id="fix-note"></div>

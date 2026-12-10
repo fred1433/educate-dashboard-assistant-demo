@@ -16,6 +16,8 @@ results table without stating a wrong figure, and say so when the table has no a
   questions (`id % 3 == 0`), two were inspected during a smoke test; results on the remaining 22 are reported separately.
   Traps: places missing from the table, other years and terms, targets, things the table does not hold (enrolment,
   schools, subjects, causes), ambiguous wording, real zeros, a division by zero, the pooled-versus-average regional share.
+  Both prompts list what the table does not hold and say when to ask back or decline, so "declined, fitting reason"
+  measures how well a model follows that instruction, not a judgement of its own.
 - **Page**: https://theaipipe.com/demos/educate-dashboard-assistant/ replays recorded runs; nothing is generated in the browser.
 
 ## Results (scorer v2, 10 Dec 2026)
@@ -24,12 +26,14 @@ Every output of the 72 falls in one of four outcomes: a right answer; a wrong fi
 where none exists); asked back or declined for a reason that fits the question; failed or unusable (a technical error,
 an empty or NULL SQL result, an answerable question declined, or a reason that does not fit).
 
-| Run | Correct | Wrong | Asked back or declined, fitting reason | Failed or unusable | Wrong / answers given | Answerable resolved | Held out, never read (22): correct, wrong |
+| Run | Correct | Wrong | Asked back or declined, fitting reason | Failed or unusable | Wrong / answers given | Answerable resolved | Held out, not read before the final runs (22): resolved; wrong |
 |---|---|---|---|---|---|---|---|
-| Qwen3.5-4B, validated queries | 43 | 10 | 14 | 5 | 10 / 53 | 43 / 53 | 14, 3 |
-| Qwen3.5-4B, text-to-SQL | 47 | 8 | 9 | 8 | 8 / 55 | 47 / 53 | 15, 2 |
-| Qwen2.5-Coder-7B-Instruct, validated queries | 45 | 11 | 13 | 3 | 11 / 56 | 45 / 53 | 14, 3 |
-| Qwen2.5-Coder-7B-Instruct, text-to-SQL | 39 | 19 | 7 | 7 | 19 / 58 | 39 / 53 | 9, 11 |
+| Qwen3.5-4B, validated queries | 43 | 10 | 14 | 5 | 10 / 53 | 43 / 53 | 14 / 17; wrong: 3 of 17 given |
+| Qwen3.5-4B, text-to-SQL | 47 | 8 | 9 | 8 | 8 / 55 | 47 / 53 | 15 / 17; wrong: 2 of 17 given |
+| Qwen2.5-Coder-7B-Instruct, validated queries | 45 | 11 | 13 | 3 | 11 / 56 | 45 / 53 | 14 / 17; wrong: 3 of 17 given |
+| Qwen2.5-Coder-7B-Instruct, text-to-SQL | 39 | 19 | 7 | 7 | 19 / 58 | 39 / 53 | 9 / 17; wrong: 11 of 20 given |
+
+The 22 held-out questions were not read before the final runs; the question 21 ruling and the validator fix (question 72) came after reading all outputs. With text-to-SQL, 10 of Qwen2.5-Coder-7B-Instruct's 13 wrong answers on answerable questions divide by all candidates although the prompt gives UNEB's denominator (candidates minus Division X): Moroto comes out at 3.0% ungraded where UNEB prints 3.1%. For Qwen3.5-4B it is 3 of 6.
 
 What "failed" covers, per run:
 
@@ -53,7 +57,7 @@ What the wrong answers and failures were (all raw outputs are in `results/raw/`)
 
 - **Recommended.** Validated queries are a promising starting point for controlling definitions and calculations. The model choice remains open pending GPU measurements.
 - **What the corrected bench says.** One run is clearly behind: Qwen2.5-Coder-7B-Instruct with text-to-SQL, 19 wrong answers of 58 given. The other three do not separate: from 8 wrong of 55 (Qwen3.5-4B, text-to-SQL) to 11 of 56, and 43 to 47 of 53 answerable questions resolved. A few questions out of 72 cannot rank them.
-- **Why validated queries first.** Every figure is computed by code, with its definition and source page; a wrong answer is a wrong choice of measure or place, and the slip names the one it computed. Text-to-SQL wrong answers include shares over the wrong denominator, which look plausible and are off by a fraction of a point. Its read-only controls stop writes, not a wrong measure.
+- **Why validated queries first.** Every figure is computed by code, with its definition and source page; a wrong answer is a wrong choice of measure or place, and the slip names the one it computed. With text-to-SQL, 10 of Qwen2.5-Coder-7B-Instruct's 13 wrong answers on answerable questions, and 3 of Qwen3.5-4B's 6, divide by all candidates although the prompt gives UNEB's denominator, candidates minus Division X: Moroto comes out at 3.0% ungraded where UNEB prints 3.1%. Such answers look plausible and are off by a fraction of a point. The read-only controls stop writes, not a wrong measure.
 - **What the 4-billion model left unresolved.** With validated queries, 10 of 53 answerable questions. 7 come from building the plan (questions 5, 17, 23, 31, 64, 67 and 69): a wrong measure, comparison or structure. 3 ask for what the validated queries do not hold yet (questions 61, 63 and 66: an unweighted mean of district shares; the number of districts; the share of girls among all candidates).
 - **What would change it.** If plan checks in code and more examples do not remove the plan errors, the 7-billion model or a LoRA adapter is the next thing to measure. Load, latency and memory are measured on the target GPU first.
 
@@ -79,12 +83,12 @@ answers did not change. Tests: [tests/test_score_v2.py](tests/test_score_v2.py).
   row (Central 17.46%, Northern 4.30%, gap 13.15 points) repeated 135 times; v1 counted it as a dump of figures, v2 collapses
   identical rows first and marks it right. Both rulings are debatable; each moves one mark of one run.
 
-| Run | v1 (history): wrong / given | v1: answerable resolved | v2 before fix: wrong / given | v2 before fix: resolved |
-|---|---|---|---|---|
-| Qwen3.5-4B, validated queries | 8 / 50 | 42 / 53 | 10 / 50 | 40 / 53 |
-| Qwen3.5-4B, text-to-SQL | 10 / 55 | 45 / 53 | 8 / 55 | 47 / 53 |
-| Qwen2.5-Coder-7B-Instruct, validated queries | 10 / 56 | 46 / 53 | 11 / 56 | 45 / 53 |
-| Qwen2.5-Coder-7B-Instruct, text-to-SQL | 16 / 58 | 42 / 53 | 19 / 58 | 39 / 53 |
+| Run | v1 (history): wrong / given | v1: answerable resolved |
+|---|---|---|
+| Qwen3.5-4B, validated queries | 8 / 50 | 42 / 53 |
+| Qwen3.5-4B, text-to-SQL | 10 / 55 | 45 / 53 |
+| Qwen2.5-Coder-7B-Instruct, validated queries | 10 / 56 | 46 / 53 |
+| Qwen2.5-Coder-7B-Instruct, text-to-SQL | 16 / 58 | 42 / 53 |
 
 ## Validator fix (10 Dec 2026), and the two counts
 
