@@ -1,9 +1,10 @@
-"""Calculated (not measured) GPU memory budget for a 16 GB card: weights + KV cache for N concurrent sequences.
+"""Calculated (not measured) GPU memory budget for a 16 GiB GPU: weights + KV cache for N concurrent sequences.
 
 Inputs are the published config.json of each model (saved in results/model_cards/) and the size of the
 4-bit AWQ safetensors files on Hugging Face. Scenario: 20 sequences held at once, 4,096 tokens each, fp16 KV cache.
-Not modelled: CUDA context, activations, CUDA graphs, fragmentation. vLLM's default gpu_memory_utilization (0.9)
-is shown as a line. Nothing here was run on a GPU.
+Not modelled: CUDA context, activations, CUDA graphs, fragmentation. A configured memory budget of 90%
+(vLLM's gpu_memory_utilization=0.9, set explicitly) is shown as a line. Nothing here was run on a GPU.
+Quality was measured with MLX 4-bit weights on a Mac; this budget uses the AWQ 4-bit files a vLLM server would load.
 """
 import json
 from pathlib import Path
@@ -42,7 +43,7 @@ def budget(m):
     return {**m, "full_attention_layers": full, "linear_attention_layers": linear, "kv_heads": t["num_key_value_heads"],
             "head_dim": head_dim, "kv_bytes_per_token": kv_per_token, "weights_gib": round(m["weights_bytes"] / GIB, 2),
             "kv_cache_gib": round(kv / GIB, 2), "linear_state_gib": round(state / GIB, 2), "total_gib": round(total / GIB, 2),
-            "fits_16gib": total < 16 * GIB, "fits_vllm_default_0.9": total < 0.9 * 16 * GIB}
+            "fits_16gib": total < 16 * GIB, "under_configured_0.9": total < 0.9 * 16 * GIB}
 
 
 def main():
@@ -50,7 +51,7 @@ def main():
            "status": "calculated from config.json, not measured", "models": [budget(m) for m in MODELS]}
     json.dump(out, open(ROOT / "results/memory_budget.json", "w"), indent=1)
     for m in out["models"]:
-        print(f"{m['name']:28} weights {m['weights_gib']:5.2f}  KV {m['kv_cache_gib']:5.2f}  state {m['linear_state_gib']:4.2f}  total {m['total_gib']:5.2f} GiB  fits 14.4 GiB: {m['fits_vllm_default_0.9']}")
+        print(f"{m['name']:28} weights {m['weights_gib']:5.2f}  KV {m['kv_cache_gib']:5.2f}  state {m['linear_state_gib']:4.2f}  total {m['total_gib']:5.2f} GiB  under 14.4 GiB: {m['under_configured_0.9']}")
 
 
 if __name__ == "__main__":

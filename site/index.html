@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>A small open model on Uganda's PLE 2020 district results, measured</title>
-<meta name="description" content="A local experiment: a small open model answers questions on UNEB's PLE 2020 district table, with every answer traced to its page, and 72 frozen questions scored against separate SQL.">
+<title>Two small open models on Uganda's PLE 2020 district results, measured</title>
+<meta name="description" content="A local experiment: two small open models answer questions on UNEB's PLE 2020 district table, every answer traced to its page, 72 questions fixed in advance and scored against separate SQL.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26,10 +26,10 @@
 <main>
   <section class="opening wrap" aria-labelledby="title">
     <div class="opening-row">
-  <h1 id="title">Ask a district results table a question. Get the figure and its page, a question back, or a plain “not in the data”.</h1>
+      <h1 id="title">Ask the district table. Get the figure and its page, or a plain “not in the data”.</h1>
       <div class="opening-side">
-        <p class="lede">A local experiment on public data: the <abbr title="Uganda National Examinations Board">UNEB</abbr> table of Primary Leaving Examination results for 2020, 135 districts, by division and sex. A small open model reaches the numbers in two ways. <span data-k="nq">72</span> questions were frozen before any tuning, and every answer is scored against SQL written separately.</p>
-        <a class="film-try" href="#ask">Try it yourself <span aria-hidden="true">↓</span></a>
+        <p class="lede">Two small open models, tested on public data: the <abbr title="Uganda National Examinations Board">UNEB</abbr> results of the Primary Leaving Examination 2020, for Uganda's 135 districts.</p>
+        <a class="film-try" href="#ask">Explore the recorded answers <span aria-hidden="true">↓</span></a>
       </div>
     </div>
     <div class="film-hero" id="film">
@@ -66,20 +66,30 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="bench-title">The register: <span data-k="nq">72</span> questions, four runs, every mark checked</h2>
-        <p class="sub">Same questions, same data, same prompts for both sizes. Reference answers come from SQL written by hand, apart from the code under test. <span data-k="nheld">24</span> questions were held out of all prompt work. Traps included: places missing from the table, other years, targets, real zeros, a division by zero, ambiguous wording.</p>
+        <p class="sub"><span data-k="nq">72</span> questions were fixed in advance. Of <span data-k="nheld">24</span> reserved questions, two were inspected during a smoke test; results on the remaining <span data-k="nunseen">22</span> are reported separately. Reference answers come from SQL written by hand, apart from the code under test. Traps included: places missing from the table, other years, targets, real zeros, a division by zero, ambiguous wording.</p>
+      </div>
+      <div class="ways">
+        <p><b>Two ways to reach the numbers, same model, same questions.</b></p>
+        <p><b>Validated queries.</b> The model only chooses a plan: which measure, which place, which comparison. The code checks each choice against closed lists, builds the query, runs it and writes every figure.</p>
+        <p><b>Text-to-SQL.</b> The model writes the SQL itself. The code runs it read-only, on one table, with a row cap and a time limit. These controls stop writes; they do not check that the SQL computes the measure or the denominator that was asked.</p>
       </div>
       <div class="legend" aria-hidden="true">
         <span><i class="m m-ok"></i>right answer</span>
         <span><i class="m m-wrong"></i>wrong figure or name</span>
-        <span><i class="m m-dec"></i>no answer to an answerable question</span>
-        <span><i class="m m-abs"></i>rightly asked back or declined</span>
+        <span><i class="m m-decl"></i>asked back or declined, for a reason that fits</span>
+        <span><i class="m m-fail"></i>failed or unusable: an error, an empty result, or a reason that does not fit</span>
       </div>
       <div class="register" id="register"></div>
       <div class="detail" id="detail" aria-live="polite" hidden></div>
       <div class="tally-wrap">
         <table class="tally" id="tally">
-          <caption>Counts, all with their denominator. A wrong answer is any figure or name that differs from the reference, including an answer given where none exists.</caption>
+          <caption>Out of <span data-k="nq">72</span> questions per run. A wrong answer is any figure or name that differs from the reference, including an answer given where none exists. Every figure is checked against the measure asked, for the place or column it is attached to (scorer v2; the first scorer’s marks are kept in the repository).</caption>
         </table>
+      </div>
+      <div class="fix-note" id="fix-note"></div>
+      <div class="decision">
+        <h3>The decision this points to</h3>
+        <dl class="decide" id="decide"></dl>
       </div>
     </div>
   </section>
@@ -87,14 +97,16 @@
   <section class="fit" id="fit" aria-labelledby="fit-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="fit-title">What one 16 GB card holds, and what was not measured</h2>
-        <p class="sub">Calculated, not measured: weights of the 4-bit AWQ files plus the cache of 20 conversations held at once, 4,096 tokens each, from each model's published configuration. Dark: weights. Green: the cache of the 20 conversations. Light green: the fixed recurrent state of Qwen3.5's linear-attention layers. Engine overhead and activations are not counted.</p>
+        <h2 id="fit-title">Estimated memory for a 16 GiB GPU</h2>
+        <p class="sub">Calculated, not measured: the weights plus the cache of 20 conversations held at once, 4,096 tokens each, from each model’s published configuration. Answer quality above was measured with MLX 4-bit weights on a Mac; this budget uses the AWQ 4-bit files a vLLM server would load. Engine overhead and activations are not counted.</p>
+      </div>
+      <div class="legend mem-legend" aria-hidden="true">
+        <span><i class="m m-w"></i>weights</span>
+        <span><i class="m m-kv"></i>cache, 20 × 4,096 tokens</span>
+        <span><i class="m m-st"></i>fixed state of Qwen3.5’s linear layers</span>
+        <span><i class="m m-line"></i>16 GiB, and the configured 90% memory budget (14.4 GiB)</span>
       </div>
       <div class="bars" id="bars"></div>
-      <div class="decision">
-        <h3>The decision this points to</h3>
-        <dl class="decide" id="decide"></dl>
-      </div>
       <div class="unmeasured">
         <h3>Not measured here</h3>
         <ul id="unmeasured">
@@ -102,7 +114,6 @@
           <li><strong>Other languages.</strong> English only. Luganda and Swahili were not evaluated: machine translations alone would not be a test, a native reviewer is needed.</li>
           <li><strong>Access rights.</strong> This public table has no private rows, so who may see which district in a private system was not tested.</li>
           <li><strong>Fine-tuning.</strong> A LoRA adapter stays a hypothesis, worth trying only if errors of the same kind persist after the validated queries are extended.</li>
-          <li><strong>Timings.</strong> Seconds shown next to a run are Mac seconds, given for honesty about what ran, not as a forecast for a server.</li>
         </ul>
       </div>
     </div>

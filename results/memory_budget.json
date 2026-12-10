@@ -18,7 +18,7 @@
    "linear_state_gib": 0.0,
    "total_gib": 9.56,
    "fits_16gib": true,
-   "fits_vllm_default_0.9": true
+   "under_configured_0.9": true
   },
   {
    "name": "Qwen3.5-4B",
@@ -36,7 +36,7 @@
    "linear_state_gib": 0.96,
    "total_gib": 7.22,
    "fits_16gib": true,
-   "fits_vllm_default_0.9": true
+   "under_configured_0.9": true
   },
   {
    "name": "Qwen3-8B",
@@ -54,7 +54,7 @@
    "linear_state_gib": 0.0,
    "total_gib": 16.93,
    "fits_16gib": false,
-   "fits_vllm_default_0.9": false
+   "under_configured_0.9": false
   }
  ]
 }
