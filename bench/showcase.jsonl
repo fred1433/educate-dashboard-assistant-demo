@@ -1,3 +1,5 @@
 {"id":101,"q":"Which 5 districts had the lowest Division 1 share?","kind":"list_ordered","ref_sql":"SELECT district FROM district_results ORDER BY div1_total*1.0/sat_total ASC LIMIT 5","follows":58}
 {"id":102,"q":"Which region had the lowest Division 1 share?","kind":"name","ref_sql":"SELECT region FROM district_results GROUP BY region ORDER BY SUM(div1_total)*1.0/SUM(sat_total) ASC LIMIT 1","follows":58}
 {"id":103,"q":"Which districts were below the national Division 1 share?","kind":"list_set","ref_sql":"SELECT district FROM district_results WHERE div1_total*1.0/sat_total < (SELECT SUM(div1_total)*1.0/SUM(sat_total) FROM district_results)","follows":51}
+{"id":104,"q":"Which districts had fewer than 5% of their candidates in Division 1?","kind":"list_set","ref_sql":"SELECT district FROM district_results WHERE div1_total*1.0/sat_total < 0.05","follows":51}
+{"id":105,"q":"Which 5 Northern districts had the lowest Division 1 share?","kind":"list_ordered","ref_sql":"SELECT district FROM district_results WHERE region='Northern' ORDER BY div1_total*1.0/sat_total ASC LIMIT 5","follows":59}

@@ -18,15 +18,16 @@ CAT_LABEL = {"value": "District figures", "aggregate": "Region and national", "r
              "trap_scope": "Outside the table", "ambiguous": "Ambiguous", "definition": "Definitions"}
 CAT_ORDER = ["value", "aggregate", "compare", "rank", "vs_national", "threshold", "gender", "ratio", "trap_zero", "definition",
              "reformulation", "trap_div0", "trap_place", "trap_period", "trap_target", "trap_scope", "ambiguous"]
-CAT_SHORT = {"value": "District", "aggregate": "Region, nation", "compare": "Compare", "rank": "Rank", "vs_national": "Vs national",
-             "threshold": "Threshold", "gender": "Sex", "ratio": "Ratio", "trap_zero": "Zeros", "definition": "Definition",
-             "reformulation": "Odd wording", "trap_div0": "÷0", "trap_place": "Unknown place", "trap_period": "Other period",
-             "trap_target": "Target", "trap_scope": "Not in table", "ambiguous": "Ambiguous"}
+CAT_SHORT = {"value": "District", "aggregate": "Region", "compare": "Pairs", "rank": "Rank", "vs_national": "Nation",
+             "threshold": "Cut-off", "gender": "Sex", "ratio": "Ratio", "trap_zero": "Zeros", "definition": "Definition",
+             "reformulation": "Odd wording", "trap_div0": "÷0", "trap_place": "Places", "trap_period": "Years",
+             "trap_target": "Target", "trap_scope": "Outside", "ambiguous": "Vague"}
 OUTCOME_WORDS = {"ok": "Right answer", "wrong": "Wrong figure or name", "dec": "No answer to an answerable question",
                  "abs": "Rightly asked back or declined"}
 APPROACH = {"semantic": ("validated queries", "the model picks a query; code computes"),
             "text2sql": ("controlled text-to-SQL", "the model writes SQL; code checks and runs it")}
 CHIP = "Apple M1 Max"
+CASES = {"answer": 24, "clarify": 59, "clarify_options": [10, 105], "limit": 51, "limit_alternative": 104}
 
 
 def model_short(m):
@@ -86,9 +87,19 @@ def case_record(rec, con, meta_date):
             lvl = sp.get("level", "district")
             out["big_label"] = (f"{lvl}s with the {sp['order']} {semantic.metric_label(m)}" if len(names) > 1
                                 else f"{'region' if lvl == 'region' else 'district'} with the {sp['order']} {semantic.metric_label(m)}: {semantic.fmt(values[0], kind)}")
+        elif intent == "threshold":
+            sp = plan["threshold"]
+            out["big"] = str(len(names))
+            n_pool = con.execute("SELECT COUNT(*) FROM district_results").fetchone()[0]
+            out["big_label"] = f"of {n_pool} districts are {'below' if sp['op'] == 'lt' else 'above'} a scenario threshold of {sp['value']}% for the {semantic.metric_label(m)}. A threshold chosen by the reader, not an official target."
         else:
             out["big"] = semantic.fmt(ans["numbers"][0], kind)
-            out["big_label"] = semantic.metric_label(m) if m else ""
+            area = plan.get("area") or {}
+            out["big_label"] = (semantic.metric_label(m) if m else "") + (f", {area['name'].title()} region, pooled counts" if area.get("level") == "region" else "")
+            if area.get("level") == "region":
+                out["level"], out["names_light"] = "region", [area["name"].title()]
+                pg = pages_for(con, [area["name"].title()])
+                out["source"] = f"UNEB, PLE 2020 Divisional Score Distribution Table by District, pages {', '.join(map(str, pg))} (all {area['name'].title()} rows)"
     return out
 
 
@@ -156,21 +167,35 @@ def main():
         meta = next(iter(recs.values()))["meta"]
         appr = meta["approach"]
         key = slug
+        abst = {i for i in qs if ref[str(i)]["kind"] in ("abstain", "undefined")}
+        counts["split"] = {"on_answerable": sum(1 for i in counts["all"]["wrong_ids"] if i not in abst),
+                           "where_none_due": sum(1 for i in counts["all"]["wrong_ids"] if i in abst)}
         runs.append({"key": key, "label": model_short(meta["model"]), "sub": APPROACH[appr][0], "model": meta["model"], "revision": meta["revision"],
                      "engine": meta["engine"], "counts": counts, "cells": cells})
         details[key] = det
 
-    # the three cases, from the case run (bench questions) and its showcase follow-ups (recorded, not scored)
+    # the three cases, from the case run: bench records (scored) and showcase follow-ups (recorded, checked, not scored)
     crecs = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / f"results/raw/{a.case_run}.jsonl")}
-    srecs = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / f"results/raw/{a.case_run}__showcase.jsonl")}
-    date = crecs[24]["meta"]["started"][:10]
-    cases = {"answer": case_record(crecs[24], con, date), "clarify": case_record(crecs[58], con, date), "limit": case_record(crecs[51], con, date)}
+    crecs.update({json.loads(l)["id"]: json.loads(l) for l in open(ROOT / f"results/raw/{a.case_run}__showcase.jsonl")})
+    date = crecs[CASES["answer"]]["meta"]["started"][:10]
+    cases = {k: case_record(crecs[CASES[k]], con, date) for k in ("answer", "clarify", "limit")}
     for c, want in (("answer", "answer"), ("clarify", "clarify"), ("limit", "refuse")):
         assert cases[c]["status"] == want, (c, cases[c]["status"])
-    cases["clarify"]["options"] = [case_record(srecs[101], con, date), case_record(srecs[102], con, date)]
-    cases["limit"]["alternative"] = case_record(srecs[103], con, date)
-    for o in cases["clarify"]["options"] + [cases["limit"]["alternative"]]:
+    cases["clarify"]["options"] = [case_record(crecs[i], con, date) for i in CASES["clarify_options"]]
+    cases["limit"]["alternative"] = case_record(crecs[CASES["limit_alternative"]], con, date)
+    show_q = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / "bench/showcase.jsonl")}
+    all_q = {**qs, **show_q}
+    for o in [cases["answer"]] + cases["clarify"]["options"] + [cases["limit"]["alternative"]]:
         assert o["status"] == "answer", o["q"]
+        if o["id"] in qs:  # a bench record: must be marked right by the scorer
+            assert score.judge(crecs[o["id"]]["answer"], ref[str(o["id"])]) == (True, True), o["id"]
+        else:  # a follow-up: checked against its own hand-written SQL
+            ref_names = [r[0] for r in con.execute(all_q[o["id"]]["ref_sql"])]
+            ok = o["names"] == ref_names if all_q[o["id"]]["kind"] != "list_set" else sorted(o["names"]) == sorted(ref_names)
+            assert ok, f"follow-up {o['id']} differs from its reference SQL: not shown"
+        o["scored"] = o["id"] in qs
+        o["run_line"] += (f" Bench question {o['id']}, marked right by the scorer." if o["scored"]
+                          else " A follow-up recorded with the same model and prompt, outside the scored bench, checked against its own SQL.")
 
     counts_rows = {}
     for r in con.execute("SELECT district, region, div1_total, div2_total, div3_total, div4_total, divu_total, divx_total, sat_total, candidates FROM district_results"):
@@ -183,12 +208,12 @@ def main():
     memory = [{"name": m["name"], "note": m["weights_note"], "weights_gib": m["weights_gib"], "kv_cache_gib": m["kv_cache_gib"],
                "linear_state_gib": m["linear_state_gib"], "total_gib": m["total_gib"], "fits_vllm_default_09": m["fits_vllm_default_0.9"]} for m in mem["models"]]
     decision = json.load(open(ROOT / "results/decision.json"))
-    case_meta = crecs[24]["meta"]
+    case_meta = crecs[CASES["answer"]]["meta"]
     data = {"k": {"nq": str(len(qs)), "nheld": str(sum(1 for q in qs.values() if q["split"] == "heldout")),
                   "case_model": model_short(case_meta["model"]) + " (4-bit)",
                   "q_answer": cases["answer"]["q"], "q_clarify": cases["clarify"]["q"], "q_limit": cases["limit"]["q"]},
             "counts": counts_rows, "region_districts": region_d, "cases": cases, "runs": runs, "details": details,
-            "questions": questions, "order": order, "cat_spans": spans, "gaps": gaps, "outcome_words": OUTCOME_WORDS,
+            "questions": questions, "order": order, "cat_spans": spans, "gaps": gaps, "outcome_words": OUTCOME_WORDS, "cat_names": CAT_LABEL,
             "memory": memory, "decision": decision}
     json.dump(data, open(ROOT / "site/data.json", "w"), separators=(",", ":"), default=str)
     print("site/data.json", (ROOT / "site/data.json").stat().st_size // 1024, "KB")

@@ -1,0 +1,18 @@
+[
+ [
+  "Recommended",
+  "Validated queries, with the 4-billion model (Qwen3.5-4B). It gave the fewest wrong answers of the four runs, 8 of 50, every figure it shows is computed by code with its definition and source page, and it leaves the most room on a 16 GB card."
+ ],
+ [
+  "What it gives up",
+  "Coverage. A question outside the validated queries is declined: 6 of 53 answerable questions here, such as the share of girls among all candidates. Each new kind of question is a query to write and test."
+ ],
+ [
+  "What would change it",
+  "Its 8 wrong answers: two places missing from the table read as the nearest district, one ambiguous question answered instead of asked back, and five where it picked the wrong measure or comparison. If a name check in code and more examples do not remove these, the 7-billion model or a LoRA adapter is the next thing to measure, not before."
+ ],
+ [
+  "What the bench cannot settle",
+  "The gaps between runs are a few questions out of 72. They point to a direction, they do not rank the models."
+ ]
+]

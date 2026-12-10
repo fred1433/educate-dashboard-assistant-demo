@@ -25,15 +25,17 @@
 
 <main>
   <section class="opening wrap" aria-labelledby="title">
-    <h1 id="title">Ask a district results table a question. Get the figure and its page, a question back, or a plain “not in the data”.</h1>
+    <div class="opening-row">
+  <h1 id="title">Ask a district results table a question. Get the figure and its page, a question back, or a plain “not in the data”.</h1>
+      <div class="opening-side">
+        <p class="lede">A local experiment on public data: the <abbr title="Uganda National Examinations Board">UNEB</abbr> table of Primary Leaving Examination results for 2020, 135 districts, by division and sex. A small open model reaches the numbers in two ways. <span data-k="nq">72</span> questions were frozen before any tuning, and every answer is scored against SQL written separately.</p>
+        <a class="film-try" href="#ask">Try it yourself <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
     <div class="film-hero" id="film">
       <button type="button" class="film-poster" data-film-pending="film.mp4" data-film-poster="film-poster.jpg" data-film-vtt="film.vtt" data-film-label="Film of the experiment, with voice" aria-label="Film of the experiment">
         <span class="film-shot"><img src="poster-provisional.jpg" alt="The district map of Uganda next to a result slip that answers a question with its source page" width="1600" height="900" decoding="async"><span class="film-watch" aria-hidden="true" hidden><span class="tri"></span>Play<span class="sep">&nbsp;</span><span class="len"></span></span></span>
       </button>
-    </div>
-    <div class="opening-row">
-      <p class="lede">A local experiment on public data: the <abbr title="Uganda National Examinations Board">UNEB</abbr> table of Primary Leaving Examination results for 2020, 135 districts, by division and sex. A small open model reaches the numbers in two ways. <span data-k="nq">72</span> questions were frozen before any tuning, and every answer is scored against SQL written separately.</p>
-      <a class="film-try" href="#ask">Try it yourself <span aria-hidden="true">↓</span></a>
     </div>
   </section>
 
@@ -86,7 +88,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="fit-title">What one 16 GB card holds, and what was not measured</h2>
-        <p class="sub">Calculated, not measured: weights of the 4-bit AWQ files plus the cache of 20 conversations held at once, 4,096 tokens each, from each model's published configuration. Engine overhead and activations are not counted.</p>
+        <p class="sub">Calculated, not measured: weights of the 4-bit AWQ files plus the cache of 20 conversations held at once, 4,096 tokens each, from each model's published configuration. Dark: weights. Green: the cache of the 20 conversations. Light green: the fixed recurrent state of Qwen3.5's linear-attention layers. Engine overhead and activations are not counted.</p>
       </div>
       <div class="bars" id="bars"></div>
       <div class="decision">
@@ -111,7 +113,7 @@
   <div class="wrap foot-grid">
     <div>
       <p class="byline">Built by Frederic de Lavenne de Choulot, The AI Pipe.</p>
-      <p class="sources">Data: Uganda National Examinations Board, <em>PLE 2020 Divisional Score Distribution Table by District</em> (published July 2021). Boundaries: OCHA COD-AB Uganda, Uganda Bureau of Statistics, CC BY-IGO. Every share, gap and regional figure here is our own calculation from the published counts, checked against the 810 printed percentages. Code under the MIT licence; the data keeps its own terms.</p>
+      <p class="sources">Data: Uganda National Examinations Board, <em>PLE 2020 Divisional Score Distribution Table by District</em> (PDF dated July 2021). Boundaries: OCHA COD-AB Uganda, Uganda Bureau of Statistics, CC BY-IGO. Every share, gap and regional figure here is our own calculation from the published counts. Of UNEB's 810 printed percentages, 807 match that calculation; the other 3 disagree with the counts on their own row and are listed in the repository. Code under the MIT licence; the data keeps its own terms.</p>
     </div>
     <div class="reach">
       <p>Questions or remarks in writing: <a href="mailto:frederic@theaipipe.com">frederic@theaipipe.com</a></p>

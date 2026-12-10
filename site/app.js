@@ -58,11 +58,26 @@
       const t = document.createElementNS(ns, 'title'); t.textContent = `${title(d.district)}, ${d.region} region`;
       p.append(t); svg.append(p); paths[d.district] = p;
     });
+    (map.regions || []).forEach((r) => {
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', r.d); p.setAttribute('class', 'region-line'); p.setAttribute('fill', 'none');
+      svg.append(p);
+    });
+    const g = {};
+    map.districts.forEach((d) => { (g[d.region] = g[d.region] || []).push(d); });
+    const nudge = { Central: [-40, 40], Eastern: [30, 60], Northern: [0, -10], Western: [-10, 20] };
+    Object.entries(g).forEach(([name, ds]) => {
+      const t = document.createElementNS(ns, 'text');
+      const [dx, dy] = nudge[name] || [0, 0];
+      t.setAttribute('x', ds.reduce((a, d) => a + d.cx, 0) / ds.length + dx);
+      t.setAttribute('y', ds.reduce((a, d) => a + d.cy, 0) / ds.length + dy);
+      t.setAttribute('class', 'region-name'); t.textContent = name; svg.append(t);
+    });
   }
   function light(names, edited = []) {
     const on = new Set(names), ed = new Set(edited);
     Object.entries(paths).forEach(([n, p]) => { p.classList.toggle('on', on.has(n)); p.classList.toggle('edit', ed.has(n)); });
-    $('#map-legend').textContent = names.length ? `${names.length} district${names.length > 1 ? 's' : ''} named in the answer` : 'No district named: nothing to light';
+    $('#map-legend').textContent = names.length ? `${names.length} district${names.length > 1 ? 's' : ''} named in the answer` : 'No district in this answer';
   }
 
   // ---------- browser recompute, from the published counts (a check, not a model run)
@@ -164,8 +179,9 @@
     s.append(fields(run, run.pages_line ? [] : []));
     s.append(trace(run));
     const c = check(run, opts.edit); if (c) s.append(c);
-    light(run.level === 'region' ? D.region_districts[run.names[0]] || [] : run.names);
-    if (run.level === 'region') $('#map-legend').textContent = `${title(run.names[0])} region: ${(D.region_districts[run.names[0]] || []).length} districts`;
+    const reg = run.level === 'region' ? (run.names_light || run.names)[0] : null;
+    light(reg ? D.region_districts[reg] || [] : run.names);
+    if (reg) $('#map-legend').textContent = `${reg} region: ${(D.region_districts[reg] || []).length} districts`;
   }
   function clarify(run) {
     const s = slip(); s.replaceChildren();
@@ -191,7 +207,7 @@
     s.append(el('span', { class: 'stamp', text: 'Not in the data' }));
     s.append(el('p', { class: 'why', text: run.text }));
     const alt = el('button', { type: 'button', class: 'alt', text: `What the table can say instead: “${run.alternative.q}”` });
-    alt.addEventListener('click', () => answered(run.alternative, { follows: run.q, tag: 'A comparison, not a target' }));
+    alt.addEventListener('click', () => answered(run.alternative, { follows: run.q, tag: 'A scenario threshold, not a target' }));
     s.append(el('div', { class: 'opts' }, alt));
     s.append(fields({ ...run, definition: null }));
     s.append(trace(run));
@@ -207,33 +223,38 @@
   function register() {
     const reg = $('#register');
     const qs = D.order.map((id) => D.questions[id]);
-    const cols = `repeat(${qs.length}, minmax(0, 1fr))`;
-    const cats = el('div', { class: 'reg-cats', 'aria-hidden': 'true' }, el('span', { text: 'Run' }));
+    const phone = window.matchMedia('(max-width: 760px)').matches;
+    // desktop: one column per question, a thin spacer column between categories; phone: 18 per line, no spacers
+    const tpl = phone ? 'repeat(18, minmax(0, 1fr))'
+      : D.cat_spans.map(([, n]) => `repeat(${n}, minmax(0, 1fr))`).join(' 6px ');
+    const cats = el('div', { class: 'reg-cats', 'aria-hidden': 'true' });
     const strip = el('div', { class: 'cat-strip' });
-    strip.style.gridTemplateColumns = cols;
-    let i = 0;
-    D.cat_spans.forEach(([label, n]) => { const sp = el('span', { text: label, title: label }); sp.style.gridColumn = `${i + 1} / span ${n}`; strip.append(sp); i += n; });
-    cats.append(strip, el('span', { text: 'Wrong answers' }));
-    reg.append(cats);
+    strip.style.gridTemplateColumns = tpl;
+    let col = 1;
+    D.cat_spans.forEach(([label, n], k) => {
+      const sp = el('span', { text: n >= 3 ? label : '', title: label });
+      sp.style.gridColumn = `${col} / span ${n}`; strip.append(sp); col += n + 1;
+    });
+    cats.append(strip);
+    if (!phone) reg.append(cats);
+    const starts = new Set(D.gaps);
     D.runs.forEach((run) => {
       const row = el('div', { class: 'reg-row' });
       row.append(el('div', { class: 'run-l' }, run.label, el('small', { text: run.sub })));
       const cells = el('div', { class: 'cells', role: 'group', 'aria-label': `${run.label}, ${run.sub}: one mark per question` });
-      cells.style.gridTemplateColumns = cols;
+      cells.style.gridTemplateColumns = tpl;
       qs.forEach((q, k) => {
+        if (!phone && starts.has(k)) cells.append(el('span', { class: 'spacer', 'aria-hidden': 'true' }));
         const o = run.cells[q.id];
-        const c = el('button', { type: 'button', class: `cell ${o}${D.gaps.includes(k) ? ' gap' : ''}`, 'aria-pressed': 'false', 'aria-label': `Question ${q.id}: ${q.q} ${D.outcome_words[o]}` });
+        const c = el('button', { type: 'button', class: `cell ${o}`, 'aria-pressed': 'false', 'aria-label': `Question ${q.id}: ${q.q} ${D.outcome_words[o]}` });
         c.addEventListener('click', () => detail(run, q, c));
         cells.append(c);
       });
       row.append(cells);
       const a = run.counts.all;
-      row.append(el('div', { class: 'run-score' }, el('b', { text: `${a.wrong} of ${a.given}` }), 'answers given'));
+      row.append(el('div', { class: 'run-score' }, el('b', { text: `${a.wrong} of ${a.given}` }), 'answers given were wrong'));
       reg.append(row);
     });
-    if (window.matchMedia('(max-width: 760px)').matches) {
-      document.querySelectorAll('.cells').forEach((c) => { c.style.gridTemplateColumns = 'repeat(18, minmax(0, 1fr))'; });
-    }
   }
   function detail(run, q, cell) {
     document.querySelectorAll('.cell[aria-pressed="true"]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
@@ -241,6 +262,7 @@
     const d = D.details[run.key][q.id];
     const box = $('#detail'); box.hidden = false; box.replaceChildren();
     box.append(el('h4', { text: `${q.id}. ${q.q}` }));
+    box.append(el('p', { class: 'cat-of', text: D.cat_names[q.cat] }));
     box.append(el('p', {}, el('b', { text: 'Expected: ' }), q.expected, q.split === 'heldout' ? ' (held-out question)' : ''));
     box.append(el('p', {}, el('b', { text: `${run.label}, ${run.sub}: ` }), D.outcome_words[run.cells[q.id]] + '. ', d.shown));
     box.append(el('details', {}, el('summary', { text: 'Raw model output' }), el('pre', { text: d.raw })));
@@ -256,10 +278,10 @@
     D.runs.forEach((run) => {
       const a = run.counts.all, h = run.counts.heldout;
       body.append(el('tr', {}, el('th', { scope: 'row' }, run.label, el('small', { text: run.sub })),
-        el('td', { class: 'lead' }, `${a.wrong} / ${a.given}`, el('small', { text: `held out: ${h.wrong} / ${h.given}` })),
-        el('td', {}, `${a.resolved} / ${a.answerable}`, el('small', { text: `held out: ${h.resolved} / ${h.answerable}` })),
-        el('td', {}, `${a.wrongly_declined + a.failed} / ${a.answerable}`, el('small', { text: `asked back or refused ${a.wrongly_declined}, failed ${a.failed}` })),
-        el('td', {}, `${a.abstain_ok} / ${a.abstain_expected}`, el('small', { text: `held out: ${h.abstain_ok} / ${h.abstain_expected}` }))));
+        el('td', { class: 'lead', 'data-l': 'Wrong answers / answers given' }, `${a.wrong} / ${a.given}`, el('small', { text: `held out: ${h.wrong} / ${h.given}` }), el('small', { text: `${run.counts.split.on_answerable} on answerable questions, ${run.counts.split.where_none_due} where no figure was due` })),
+        el('td', { 'data-l': 'Answerable questions resolved' }, `${a.resolved} / ${a.answerable}`, el('small', { text: `held out: ${h.resolved} / ${h.answerable}` })),
+        el('td', { 'data-l': 'Answerable but declined or failed' }, `${a.wrongly_declined + a.failed} / ${a.answerable}`, el('small', { text: `asked back or refused ${a.wrongly_declined}, failed ${a.failed}` })),
+        el('td', { 'data-l': 'Rightly asked back or declined' }, `${a.abstain_ok} / ${a.abstain_expected}`, el('small', { text: `held out: ${h.abstain_ok} / ${h.abstain_expected}` }))));
     });
     t.append(head, body);
   }
@@ -273,17 +295,17 @@
       let x = 0;
       const seg = (cls, g, label) => { const s = el('span', { class: `seg ${cls}`, text: label }); s.style.left = at(x); s.style.width = at(Math.min(g, MAX - x)); x += g; bar.append(s); };
       seg('seg-w', m.weights_gib, `weights ${m.weights_gib}`);
-      seg('seg-kv', m.kv_cache_gib, `cache, 20 × 4,096 tokens ${m.kv_cache_gib}`);
-      if (m.linear_state_gib) seg('seg-st', m.linear_state_gib, `state ${m.linear_state_gib}`);
+      seg('seg-kv', m.kv_cache_gib, `cache ${m.kv_cache_gib}`);
+      if (m.linear_state_gib) seg('seg-st', m.linear_state_gib, `${m.linear_state_gib}`);
       const line16 = el('span', { class: 'line', title: '16 GiB' }); line16.style.left = at(16); bar.append(line16);
       const line90 = el('span', { class: 'line', title: 'vLLM default, 90% of the card' }); line90.style.left = at(14.4); line90.style.opacity = '0.45'; bar.append(line90);
       if (m.total_gib > 16) { const over = el('span', { class: 'seg seg-over', text: '' }); over.style.left = at(16); over.style.width = at(Math.min(m.total_gib, MAX) - 16); bar.append(over); }
-      bar.append(el('span', { class: 'verdict', text: `${m.total_gib} GiB, ${m.fits_vllm_default_09 ? 'fits' : 'does not fit'}` }));
-      box.append(el('div', { class: 'bar-row' }, el('div', { class: 'bar-l' }, m.name, el('small', { text: m.note })), bar));
+      const verdict = el('div', { class: `verdict${m.fits_vllm_default_09 ? '' : ' over'}` }, el('b', { text: `${m.total_gib} GiB` }), m.fits_vllm_default_09 ? 'fits, with room left' : 'does not fit');
+      box.append(el('div', { class: 'bar-row' }, el('div', { class: 'bar-l' }, m.name, el('small', { text: m.note })), bar, verdict));
     });
     const ticks = el('div', { class: 'ticks' });
-    [0, 4, 8, 12, 14.4, 16].forEach((g) => { const s = el('span', { text: g === 14.4 ? '14.4' : `${g} GiB` }); s.style.left = at(g); ticks.append(s); });
-    box.append(el('div', { class: 'scale' }, el('span'), ticks));
+    [0, 4, 8, 12, 16].forEach((g) => { const s = el('span', { text: `${g} GiB` }); s.style.left = at(g); ticks.append(s); });
+    box.append(el('div', { class: 'scale' }, el('span'), ticks, el('span')));
     box.append(el('p', { class: 'bar-note', text: 'Dashed lines: the 16 GiB card, and 14.4 GiB, the share vLLM takes by default (90%). The third model was not benched; it shows where a common 8-billion model lands in the same scenario: over the card unless its cache is compressed or conversations are shorter.' }));
   }
 

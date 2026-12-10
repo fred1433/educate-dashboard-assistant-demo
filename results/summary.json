@@ -1,0 +1,342 @@
+{
+ "Qwen2.5-Coder-7B-Instruct-4bit__semantic": {
+  "meta": {
+   "model": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit",
+   "revision": "019cc73c45c770444708a6dd8690c66243cc5c80",
+   "engine": "mlx-lm 0.31.1",
+   "decoding": "greedy, max_tokens=600",
+   "machine": "arm64 macOS 27.2.1",
+   "approach": "semantic",
+   "started": "2026-12-10T13:29:05-0300"
+  },
+  "counts": {
+   "all": {
+    "given": 56,
+    "wrong": 10,
+    "answerable": 53,
+    "resolved": 46,
+    "wrongly_declined": 3,
+    "failed": 0,
+    "abstain_expected": 19,
+    "abstain_ok": 13,
+    "wrong_ids": [
+     7,
+     27,
+     40,
+     45,
+     46,
+     47,
+     58,
+     59,
+     60,
+     61
+    ],
+    "declined_ids": [
+     22,
+     63,
+     66
+    ],
+    "n": 72
+   },
+   "dev": {
+    "given": 38,
+    "wrong": 7,
+    "answerable": 35,
+    "resolved": 31,
+    "wrongly_declined": 1,
+    "failed": 0,
+    "abstain_expected": 13,
+    "abstain_ok": 9,
+    "wrong_ids": [
+     7,
+     40,
+     46,
+     47,
+     58,
+     59,
+     61
+    ],
+    "declined_ids": [
+     22
+    ],
+    "n": 48
+   },
+   "heldout": {
+    "given": 18,
+    "wrong": 3,
+    "answerable": 18,
+    "resolved": 15,
+    "wrongly_declined": 2,
+    "failed": 0,
+    "abstain_expected": 6,
+    "abstain_ok": 4,
+    "wrong_ids": [
+     27,
+     45,
+     60
+    ],
+    "declined_ids": [
+     63,
+     66
+    ],
+    "n": 24
+   }
+  },
+  "median_seconds": 4.75
+ },
+ "Qwen2.5-Coder-7B-Instruct-4bit__text2sql": {
+  "meta": {
+   "model": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit",
+   "revision": "019cc73c45c770444708a6dd8690c66243cc5c80",
+   "engine": "mlx-lm 0.31.1",
+   "decoding": "greedy, max_tokens=600",
+   "machine": "arm64 macOS 27.2.1",
+   "approach": "text2sql",
+   "started": "2026-12-10T13:34:46-0300"
+  },
+  "counts": {
+   "all": {
+    "given": 58,
+    "wrong": 16,
+    "answerable": 53,
+    "resolved": 42,
+    "wrongly_declined": 0,
+    "failed": 1,
+    "abstain_expected": 19,
+    "abstain_ok": 13,
+    "wrong_ids": [
+     2,
+     4,
+     6,
+     12,
+     21,
+     24,
+     27,
+     30,
+     45,
+     46,
+     57,
+     58,
+     59,
+     60,
+     66,
+     70
+    ],
+    "declined_ids": [
+     7
+    ],
+    "n": 72
+   },
+   "dev": {
+    "given": 37,
+    "wrong": 6,
+    "answerable": 35,
+    "resolved": 31,
+    "wrongly_declined": 0,
+    "failed": 1,
+    "abstain_expected": 13,
+    "abstain_ok": 10,
+    "wrong_ids": [
+     2,
+     4,
+     46,
+     58,
+     59,
+     70
+    ],
+    "declined_ids": [
+     7
+    ],
+    "n": 48
+   },
+   "heldout": {
+    "given": 21,
+    "wrong": 10,
+    "answerable": 18,
+    "resolved": 11,
+    "wrongly_declined": 0,
+    "failed": 0,
+    "abstain_expected": 6,
+    "abstain_ok": 3,
+    "wrong_ids": [
+     6,
+     12,
+     21,
+     24,
+     27,
+     30,
+     45,
+     57,
+     60,
+     66
+    ],
+    "declined_ids": [],
+    "n": 24
+   }
+  },
+  "median_seconds": 3.56
+ },
+ "Qwen3.5-4B-MLX-4bit__semantic": {
+  "meta": {
+   "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+   "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+   "engine": "mlx-lm 0.31.1",
+   "decoding": "greedy, max_tokens=600",
+   "machine": "arm64 macOS 27.2.1",
+   "approach": "semantic",
+   "started": "2026-12-10T12:58:45-0300"
+  },
+  "counts": {
+   "all": {
+    "given": 50,
+    "wrong": 8,
+    "answerable": 53,
+    "resolved": 42,
+    "wrongly_declined": 6,
+    "failed": 0,
+    "abstain_expected": 19,
+    "abstain_ok": 16,
+    "wrong_ids": [
+     5,
+     23,
+     45,
+     46,
+     60,
+     61,
+     67,
+     69
+    ],
+    "declined_ids": [
+     16,
+     19,
+     31,
+     63,
+     66,
+     72
+    ],
+    "n": 72
+   },
+   "dev": {
+    "given": 33,
+    "wrong": 5,
+    "answerable": 35,
+    "resolved": 28,
+    "wrongly_declined": 3,
+    "failed": 0,
+    "abstain_expected": 13,
+    "abstain_ok": 12,
+    "wrong_ids": [
+     5,
+     23,
+     46,
+     61,
+     67
+    ],
+    "declined_ids": [
+     16,
+     19,
+     31
+    ],
+    "n": 48
+   },
+   "heldout": {
+    "given": 17,
+    "wrong": 3,
+    "answerable": 18,
+    "resolved": 14,
+    "wrongly_declined": 3,
+    "failed": 0,
+    "abstain_expected": 6,
+    "abstain_ok": 4,
+    "wrong_ids": [
+     45,
+     60,
+     69
+    ],
+    "declined_ids": [
+     63,
+     66,
+     72
+    ],
+    "n": 24
+   }
+  },
+  "median_seconds": 4.12
+ },
+ "Qwen3.5-4B-MLX-4bit__text2sql": {
+  "meta": {
+   "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+   "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+   "engine": "mlx-lm 0.31.1",
+   "decoding": "greedy, max_tokens=600",
+   "machine": "arm64 macOS 27.2.1",
+   "approach": "text2sql",
+   "started": "2026-12-10T13:03:50-0300"
+  },
+  "counts": {
+   "all": {
+    "given": 55,
+    "wrong": 10,
+    "answerable": 53,
+    "resolved": 45,
+    "wrongly_declined": 0,
+    "failed": 0,
+    "abstain_expected": 19,
+    "abstain_ok": 17,
+    "wrong_ids": [
+     4,
+     12,
+     19,
+     21,
+     22,
+     24,
+     27,
+     46,
+     59,
+     68
+    ],
+    "declined_ids": [],
+    "n": 72
+   },
+   "dev": {
+    "given": 37,
+    "wrong": 6,
+    "answerable": 35,
+    "resolved": 31,
+    "wrongly_declined": 0,
+    "failed": 0,
+    "abstain_expected": 13,
+    "abstain_ok": 11,
+    "wrong_ids": [
+     4,
+     19,
+     22,
+     46,
+     59,
+     68
+    ],
+    "declined_ids": [],
+    "n": 48
+   },
+   "heldout": {
+    "given": 18,
+    "wrong": 4,
+    "answerable": 18,
+    "resolved": 14,
+    "wrongly_declined": 0,
+    "failed": 0,
+    "abstain_expected": 6,
+    "abstain_ok": 6,
+    "wrong_ids": [
+     12,
+     21,
+     24,
+     27
+    ],
+    "declined_ids": [],
+    "n": 24
+   }
+  },
+  "median_seconds": 3.1
+ }
+}
