@@ -45,9 +45,12 @@ def run(sql, db=ROOT / "data/ple2020.sqlite"):
     if len(rows) > 200:
         return {"status": "error", "error": "more than 200 rows", "numbers": [], "names": []}
     con2 = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-    known = {r[0] for r in con2.execute("SELECT district FROM district_results")} | REGIONS
+    dists = {r[0] for r in con2.execute("SELECT district FROM district_results")}
     nums = [v for r in rows for v in r if isinstance(v, (int, float)) and not isinstance(v, bool)]
-    names = [v for r in rows for v in r if isinstance(v, str) and v in known]
+    # names: district names if the result has any, otherwise region names (a region column next to districts is context)
+    names = [v for r in rows for v in r if isinstance(v, str) and v in dists]
+    if not names:
+        names = [v for r in rows for v in r if isinstance(v, str) and v in REGIONS]
     if not rows or all(v is None for r in rows for v in r):
         return {"status": "empty", "numbers": [], "names": [], "cols": cols, "rows": rows}
     return {"status": "answer", "numbers": nums, "names": names, "cols": cols, "rows": [list(r) for r in rows]}
