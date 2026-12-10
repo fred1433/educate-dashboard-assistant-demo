@@ -109,6 +109,7 @@ pip install mlx-lm==0.31.1               # Apple Silicon
 python3 src/run_bench.py --model mlx-community/Qwen3.5-4B-MLX-4bit
 python3 src/run_bench.py --model mlx-community/Qwen2.5-Coder-7B-Instruct-4bit
 python3 src/summarize.py
+python3 src/build_site_data.py --case-run Qwen3.5-4B-MLX-4bit__semantic --runs Qwen3.5-4B-MLX-4bit__semantic,Qwen3.5-4B-MLX-4bit__text2sql,Qwen2.5-Coder-7B-Instruct-4bit__semantic,Qwen2.5-Coder-7B-Instruct-4bit__text2sql
 ```
 
 Python 3.14, SQLite from the standard library, `pdftotext` (poppler) for the extraction.
