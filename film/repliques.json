@@ -1,0 +1,13 @@
+[{"id": "intro", "texte": "Two small open models answer questions on Uganda's public exam results, by district."},
+ {"id": "enregistre", "texte": "These are recorded runs: nothing is generated live on this page."},
+ {"id": "question", "texte": "Which Northern districts were below the national share?"},
+ {"id": "reponse", "texte": "Twenty-two of thirty-seven, each with its figure, and highlighted on the map."},
+ {"id": "source", "texte": "Then the measure, the denominator, and the exact pages of the official report."},
+ {"id": "vague", "texte": "Ask something vague, like how the north performed, and the code asks back."},
+ {"id": "relance", "texte": "Pick a suggestion, and the figure comes with its pages."},
+ {"id": "limite", "texte": "Ask about targets, and it says plainly: not in the data."},
+ {"id": "registre", "texte": "Seventy-two questions were fixed in advance, and every answer is marked here."},
+ {"id": "detail", "texte": "Click a mark to see the question, the expected answer, and the raw output."},
+ {"id": "tableau", "texte": "The tally shows wrong answers as plainly as right ones."},
+ {"id": "memoire", "texte": "And the memory each model needs on a sixteen gigabyte card: estimated, not measured."},
+ {"id": "fin", "texte": "The data is public; the code and every raw output are in the repository."}]

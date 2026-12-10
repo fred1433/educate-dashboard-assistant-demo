@@ -1,0 +1,16 @@
+{
+ "intro": 0.801,
+ "enregistre": 7.051,
+ "question": 11.931,
+ "reponse": 15.374,
+ "source": 21.902,
+ "vague": 27.06,
+ "relance": 32.239,
+ "limite": 36.482,
+ "registre": 40.926,
+ "detail": 47.239,
+ "tableau": 52.122,
+ "memoire": 56.033,
+ "fin": 62.296,
+ "stop": 68.808
+}

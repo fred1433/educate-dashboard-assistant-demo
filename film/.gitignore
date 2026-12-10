@@ -1,0 +1,5 @@
+images/
+controle/
+voix/
+*.mp4
+__pycache__/

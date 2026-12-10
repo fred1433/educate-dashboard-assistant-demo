@@ -1,0 +1,66 @@
+WEBVTT
+
+intro
+00:00:00.800 --> 00:00:06.730
+Two small open models answer questions on
+Uganda's public exam results, by district.
+
+enregistre
+00:00:07.050 --> 00:00:11.520
+These are recorded runs: nothing is
+generated live on this page.
+
+question
+00:00:11.930 --> 00:00:15.150
+Which Northern districts were
+below the national share?
+
+reponse
+00:00:15.370 --> 00:00:20.240
+Twenty-two of thirty-seven, each with its
+figure, and highlighted on the map.
+
+source
+00:00:21.900 --> 00:00:26.740
+Then the measure, the denominator, and the
+exact pages of the official report.
+
+vague
+00:00:27.060 --> 00:00:32.020
+Ask something vague, like how the north
+performed, and the code asks back.
+
+relance
+00:00:32.240 --> 00:00:35.580
+Pick a suggestion, and the figure
+comes with its pages.
+
+limite
+00:00:36.480 --> 00:00:40.470
+Ask about targets, and it says
+plainly: not in the data.
+
+registre
+00:00:40.930 --> 00:00:45.860
+Seventy-two questions were fixed in advance,
+and every answer is marked here.
+
+detail
+00:00:47.240 --> 00:00:51.900
+Click a mark to see the question, the
+expected answer, and the raw output.
+
+tableau
+00:00:52.120 --> 00:00:55.710
+The tally shows wrong answers as
+plainly as right ones.
+
+memoire
+00:00:56.030 --> 00:01:01.980
+And the memory each model needs on a sixteen
+gigabyte card: estimated, not measured.
+
+fin
+00:01:02.300 --> 00:01:07.390
+The data is public; the code and every raw
+output are in the repository.

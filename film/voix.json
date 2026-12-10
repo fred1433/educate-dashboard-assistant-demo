@@ -1,0 +1,54 @@
+{
+ "intro": {
+  "texte": "Two small open models answer questions on Uganda's public exam results, by district.",
+  "duree": 5.848
+ },
+ "enregistre": {
+  "texte": "These are recorded runs: nothing is generated live on this page.",
+  "duree": 4.39
+ },
+ "question": {
+  "texte": "Which Northern districts were below the national share?",
+  "duree": 3.143
+ },
+ "reponse": {
+  "texte": "Twenty-two of thirty-seven, each with its figure, and highlighted on the map.",
+  "duree": 4.789
+ },
+ "source": {
+  "texte": "Then the measure, the denominator, and the exact pages of the official report.",
+  "duree": 4.757
+ },
+ "vague": {
+  "texte": "Ask something vague, like how the north performed, and the code asks back.",
+  "duree": 4.878
+ },
+ "relance": {
+  "texte": "Pick a suggestion, and the figure comes with its pages.",
+  "duree": 3.261
+ },
+ "limite": {
+  "texte": "Ask about targets, and it says plainly: not in the data.",
+  "duree": 3.906
+ },
+ "registre": {
+  "texte": "Seventy-two questions were fixed in advance, and every answer is marked here.",
+  "duree": 4.85
+ },
+ "detail": {
+  "texte": "Click a mark to see the question, the expected answer, and the raw output.",
+  "duree": 4.582
+ },
+ "tableau": {
+  "texte": "The tally shows wrong answers as plainly as right ones.",
+  "duree": 3.51
+ },
+ "memoire": {
+  "texte": "And the memory each model needs on a sixteen gigabyte card: estimated, not measured.",
+  "duree": 5.862
+ },
+ "fin": {
+  "texte": "The data is public; the code and every raw output are in the repository.",
+  "duree": 5.01
+ }
+}

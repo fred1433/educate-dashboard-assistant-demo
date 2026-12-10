@@ -1,0 +1,67 @@
+[
+ {
+  "id": "intro",
+  "debut": 0.229,
+  "fin": 5.92
+ },
+ {
+  "id": "enregistre",
+  "debut": 6.0,
+  "fin": 10.48
+ },
+ {
+  "id": "question",
+  "debut": 10.6,
+  "fin": 13.76
+ },
+ {
+  "id": "reponse",
+  "debut": 13.92,
+  "fin": 18.56
+ },
+ {
+  "id": "source",
+  "debut": 18.64,
+  "fin": 23.36
+ },
+ {
+  "id": "vague",
+  "debut": 23.52,
+  "fin": 28.04
+ },
+ {
+  "id": "relance",
+  "debut": 28.24,
+  "fin": 31.32
+ },
+ {
+  "id": "limite",
+  "debut": 31.52,
+  "fin": 35.32
+ },
+ {
+  "id": "registre",
+  "debut": 35.6,
+  "fin": 40.12
+ },
+ {
+  "id": "detail",
+  "debut": 40.32,
+  "fin": 44.68
+ },
+ {
+  "id": "tableau",
+  "debut": 44.88,
+  "fin": 48.2
+ },
+ {
+  "id": "memoire",
+  "debut": 48.4,
+  "fin": 53.84
+ },
+ {
+  "id": "fin",
+  "debut": 54.16,
+  "fin": 58.96
+ }
+]
