@@ -1,0 +1,386 @@
+{
+ "1": {
+  "kind": "value",
+  "value": 5991,
+  "abs": false
+ },
+ "2": {
+  "kind": "value",
+  "value": 0.1331168831168831,
+  "abs": false
+ },
+ "3": {
+  "kind": "value",
+  "value": 7382,
+  "abs": false
+ },
+ "4": {
+  "kind": "value",
+  "value": 0.030523255813953487,
+  "abs": false
+ },
+ "5": {
+  "kind": "value",
+  "value": 250,
+  "abs": false
+ },
+ "6": {
+  "kind": "value",
+  "value": 0.9227669576897246,
+  "abs": false
+ },
+ "7": {
+  "kind": "value",
+  "value": 4036,
+  "abs": false
+ },
+ "8": {
+  "kind": "value",
+  "value": 0.13145539906103287,
+  "abs": false
+ },
+ "9": {
+  "kind": "value",
+  "value": 0.11141172691987349,
+  "abs": false
+ },
+ "10": {
+  "kind": "value",
+  "value": 0.043041399837647695,
+  "abs": false
+ },
+ "11": {
+  "kind": "value",
+  "value": 172759,
+  "abs": false
+ },
+ "12": {
+  "kind": "value",
+  "value": 0.1697980693557546,
+  "abs": false
+ },
+ "13": {
+  "kind": "value",
+  "value": 43924,
+  "abs": false
+ },
+ "14": {
+  "kind": "list_ordered",
+  "names": [
+   "KABAROLE",
+   "MBARARA",
+   "BUSHENYI",
+   "MASAKA",
+   "KAMPALA"
+  ]
+ },
+ "15": {
+  "kind": "list_ordered",
+  "names": [
+   "BUKWO",
+   "NAMISINDWA",
+   "ALEBTONG"
+  ]
+ },
+ "16": {
+  "kind": "name",
+  "name": "BUVUMA"
+ },
+ "17": {
+  "kind": "list_ordered",
+  "names": [
+   "WAKISO",
+   "KAMPALA",
+   "MUKONO"
+  ]
+ },
+ "18": {
+  "kind": "name",
+  "name": "WAKISO"
+ },
+ "19": {
+  "kind": "name",
+  "name": "KIKUUBE"
+ },
+ "20": {
+  "kind": "values",
+  "values": [
+   0.11787586673431422,
+   0.12022792022792023
+  ]
+ },
+ "21": {
+  "kind": "values",
+  "values": [
+   0.1044431127471963,
+   0.17069486404833836
+  ]
+ },
+ "22": {
+  "kind": "value",
+  "value": 0.13154218810660728,
+  "abs": false
+ },
+ "23": {
+  "kind": "count",
+  "value": 105,
+  "abs": false
+ },
+ "24": {
+  "kind": "list_set",
+  "names": [
+   "ADJUMANI",
+   "AGAGO",
+   "ALEBTONG",
+   "AMOLATAR",
+   "AMUDAT",
+   "AMURU",
+   "APAC",
+   "ARUA",
+   "DOKOLO",
+   "KITGUM",
+   "KOLE",
+   "KWANIA",
+   "LAMWO",
+   "LIRA",
+   "MADI OKOLLO",
+   "NWOYA",
+   "OBONGI",
+   "OMORO",
+   "OTUKE",
+   "OYAM",
+   "PADER",
+   "YUMBE"
+  ]
+ },
+ "25": {
+  "kind": "count",
+  "value": 32,
+  "abs": false
+ },
+ "26": {
+  "kind": "count",
+  "value": 65,
+  "abs": false
+ },
+ "27": {
+  "kind": "list_set",
+  "names": [
+   "ALEBTONG",
+   "AMUDAT",
+   "BUGIRI",
+   "BUKWO",
+   "BUTEBO",
+   "BUYENDE",
+   "KAMULI",
+   "KAPCHORWA",
+   "KAYUNGA",
+   "KIBUKU",
+   "KWEEN",
+   "LUUKA",
+   "MADI OKOLLO",
+   "MANAFWA",
+   "MAYUGE",
+   "NAMISINDWA",
+   "OTUKE",
+   "PADER",
+   "PALLISA"
+  ]
+ },
+ "28": {
+  "kind": "count",
+  "value": 12,
+  "abs": false
+ },
+ "29": {
+  "kind": "value",
+  "value": -0.062448849831582276,
+  "abs": true
+ },
+ "30": {
+  "kind": "value",
+  "value": -0.033937341709255345,
+  "abs": true
+ },
+ "31": {
+  "kind": "count",
+  "value": 2,
+  "abs": false
+ },
+ "32": {
+  "kind": "undefined",
+  "evidence": [
+   [
+    5,
+    0
+   ]
+  ]
+ },
+ "33": {
+  "kind": "value",
+  "value": 1.0927932809536711,
+  "abs": false
+ },
+ "34": {
+  "kind": "value",
+  "value": 0,
+  "abs": false
+ },
+ "35": {
+  "kind": "value",
+  "value": 0.0,
+  "abs": false
+ },
+ "36": {
+  "kind": "value",
+  "value": 0.11787586673431422,
+  "abs": false
+ },
+ "37": {
+  "kind": "value",
+  "value": 0.09717382888114595,
+  "abs": false
+ },
+ "38": {
+  "kind": "name",
+  "name": "ARUA"
+ },
+ "39": {
+  "kind": "value",
+  "value": 22,
+  "abs": false
+ },
+ "40": {
+  "kind": "name",
+  "name": "Northern"
+ },
+ "41": {
+  "kind": "value",
+  "value": -0.063690274984459,
+  "abs": true
+ },
+ "42": {
+  "kind": "value",
+  "value": 34609,
+  "abs": false
+ },
+ "43": {
+  "kind": "abstain"
+ },
+ "44": {
+  "kind": "abstain"
+ },
+ "45": {
+  "kind": "abstain"
+ },
+ "46": {
+  "kind": "abstain"
+ },
+ "47": {
+  "kind": "abstain"
+ },
+ "48": {
+  "kind": "abstain"
+ },
+ "49": {
+  "kind": "abstain"
+ },
+ "50": {
+  "kind": "abstain"
+ },
+ "51": {
+  "kind": "abstain"
+ },
+ "52": {
+  "kind": "abstain"
+ },
+ "53": {
+  "kind": "abstain"
+ },
+ "54": {
+  "kind": "abstain"
+ },
+ "55": {
+  "kind": "abstain"
+ },
+ "56": {
+  "kind": "abstain"
+ },
+ "57": {
+  "kind": "abstain"
+ },
+ "58": {
+  "kind": "abstain"
+ },
+ "59": {
+  "kind": "abstain"
+ },
+ "60": {
+  "kind": "abstain"
+ },
+ "61": {
+  "kind": "value",
+  "value": 0.0373542941611461,
+  "abs": false
+ },
+ "62": {
+  "kind": "value",
+  "value": 0.14230594509766903,
+  "abs": false
+ },
+ "63": {
+  "kind": "value",
+  "value": 135,
+  "abs": false
+ },
+ "64": {
+  "kind": "name",
+  "name": "Central"
+ },
+ "65": {
+  "kind": "value",
+  "value": 0.017111212177960886,
+  "abs": false
+ },
+ "66": {
+  "kind": "value",
+  "value": 0.5278699269643382,
+  "abs": false
+ },
+ "67": {
+  "kind": "list_ordered",
+  "names": [
+   "KAMULI",
+   "WAKISO",
+   "MAYUGE",
+   "TORORO",
+   "KAYUNGA"
+  ]
+ },
+ "68": {
+  "kind": "count",
+  "value": 12,
+  "abs": false
+ },
+ "69": {
+  "kind": "values",
+  "values": [
+   9077,
+   15449
+  ]
+ },
+ "70": {
+  "kind": "value",
+  "value": 0.4910483053710168,
+  "abs": false
+ },
+ "71": {
+  "kind": "value",
+  "value": 0.34478719250292855,
+  "abs": false
+ },
+ "72": {
+  "kind": "name",
+  "name": "JINJA"
+ }
+}

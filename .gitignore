@@ -1,0 +1,6 @@
+data/raw/
+__pycache__/
+.wrangler/
+node_modules/
+*.pyc
+.DS_Store
