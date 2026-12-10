@@ -55,7 +55,7 @@ def summarize():
 
 
 def tables(s):
-    lines = ["| Run | Correct | Wrong | Asked back or declined, fitting reason | Failed or unusable | Wrong / answers given | Answerable resolved | Held out, never seen (22): correct, wrong |",
+    lines = ["| Run | Correct | Wrong | Asked back or declined, fitting reason | Failed or unusable | Wrong / answers given | Answerable resolved | Held out, never read (22): correct, wrong |",
              "|---|---|---|---|---|---|---|---|"]
     for run, r in s.items():
         a, h = r["v2"]["all"], r["v2"]["heldout_unseen"]
