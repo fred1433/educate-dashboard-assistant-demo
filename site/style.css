@@ -233,6 +233,7 @@ h3 { font: 600 21px/1.25 var(--serif); margin: 0 0 14px; }
   .scale { grid-template-columns: 1fr; }
   .scale > span:first-child, .scale > span:last-child { display: none; }
   .tally thead { display: none; }
+  .tally caption { display: block; width: 100%; }
   .tally, .tally tbody, .tally tr { display: block; width: 100%; }
   .tally tr { padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .tally th[scope="row"] { display: block; border: 0; padding: 0 0 8px; }
