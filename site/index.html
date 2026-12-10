@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A small open model on Uganda's PLE 2020 district results, measured</title>
+<meta name="description" content="A local experiment: a small open model answers questions on UNEB's PLE 2020 district table, with every answer traced to its page, and 72 frozen questions scored against separate SQL.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="film-grand.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap mast-row">
+    <span class="wordmark">The AI Pipe</span>
+    <a class="mast-link" href="https://github.com/fred1433/educate-dashboard-assistant-demo">Code, questions and raw outputs</a>
+  </div>
+</header>
+
+<main>
+  <section class="opening wrap" aria-labelledby="title">
+    <h1 id="title">Ask a district results table a question. Get the figure and its page, a question back, or a plain “not in the data”.</h1>
+    <div class="film-hero" id="film">
+      <button type="button" class="film-poster" data-film-pending="film.mp4" data-film-poster="film-poster.jpg" data-film-vtt="film.vtt" data-film-label="Film of the experiment, with voice" aria-label="Film of the experiment">
+        <span class="film-shot"><img src="poster-provisional.jpg" alt="The district map of Uganda next to a result slip that answers a question with its source page" width="1600" height="900" decoding="async"><span class="film-watch" aria-hidden="true" hidden><span class="tri"></span>Play<span class="sep">&nbsp;</span><span class="len"></span></span></span>
+      </button>
+    </div>
+    <div class="opening-row">
+      <p class="lede">A local experiment on public data: the <abbr title="Uganda National Examinations Board">UNEB</abbr> table of Primary Leaving Examination results for 2020, 135 districts, by division and sex. A small open model reaches the numbers in two ways. <span data-k="nq">72</span> questions were frozen before any tuning, and every answer is scored against SQL written separately.</p>
+      <a class="film-try" href="#ask">Try it yourself <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <section class="ask" id="ask" aria-labelledby="ask-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ask-title">Three questions, three ways to end</h2>
+        <p class="recorded"><strong>Recorded runs on public data.</strong> Each button replays a run that was made on a Mac with <span data-k="case_model">the model</span>; nothing is generated on this page.</p>
+      </div>
+      <div class="ask-grid">
+        <figure class="map-fig">
+          <svg class="map" id="map" role="img" aria-labelledby="map-cap" viewBox="0 0 1000 1043"></svg>
+          <figcaption id="map-cap"><span class="key key-on" aria-hidden="true"></span><span id="map-legend">Districts named in the answer</span><span class="map-src">Boundaries: OCHA COD-AB Uganda, 135 districts (June 2020), CC BY-IGO</span></figcaption>
+        </figure>
+        <div class="desk">
+          <div class="cases" role="tablist" aria-label="Questions">
+            <button type="button" role="tab" class="case" id="tab-answer" aria-selected="true" aria-controls="slip" data-case="answer"><span class="case-n">1</span><span class="case-q" data-k="q_answer"></span><span class="case-o">answered, with its pages</span></button>
+            <button type="button" role="tab" class="case" id="tab-clarify" aria-selected="false" aria-controls="slip" data-case="clarify"><span class="case-n">2</span><span class="case-q" data-k="q_clarify"></span><span class="case-o">asked back</span></button>
+            <button type="button" role="tab" class="case" id="tab-limit" aria-selected="false" aria-controls="slip" data-case="limit"><span class="case-n">3</span><span class="case-q" data-k="q_limit"></span><span class="case-o">not in the data</span></button>
+          </div>
+          <article class="slip" id="slip" role="tabpanel" aria-live="polite"></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bench" id="bench" aria-labelledby="bench-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="bench-title">The register: <span data-k="nq">72</span> questions, four runs, every mark checked</h2>
+        <p class="sub">Same questions, same data, same prompts for both sizes. Reference answers come from SQL written by hand, apart from the code under test. <span data-k="nheld">24</span> questions were held out of all prompt work. Traps included: places missing from the table, other years, targets, real zeros, a division by zero, ambiguous wording.</p>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="m m-ok"></i>right answer</span>
+        <span><i class="m m-wrong"></i>wrong figure or name</span>
+        <span><i class="m m-dec"></i>no answer to an answerable question</span>
+        <span><i class="m m-abs"></i>rightly asked back or declined</span>
+      </div>
+      <div class="register" id="register"></div>
+      <div class="detail" id="detail" aria-live="polite" hidden></div>
+      <div class="tally-wrap">
+        <table class="tally" id="tally">
+          <caption>Counts, all with their denominator. A wrong answer is any figure or name that differs from the reference, including an answer given where none exists.</caption>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="fit" id="fit" aria-labelledby="fit-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="fit-title">What one 16 GB card holds, and what was not measured</h2>
+        <p class="sub">Calculated, not measured: weights of the 4-bit AWQ files plus the cache of 20 conversations held at once, 4,096 tokens each, from each model's published configuration. Engine overhead and activations are not counted.</p>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="decision">
+        <h3>The decision this points to</h3>
+        <dl class="decide" id="decide"></dl>
+      </div>
+      <div class="unmeasured">
+        <h3>Not measured here</h3>
+        <ul id="unmeasured">
+          <li><strong>Load on the card.</strong> The quality runs used MLX on a Mac, not vLLM on a 16 GB GPU. A ready load test (1, 5, 10 and 20 concurrent requests, latency, errors, peak memory) is in the repository, written to be run on the target: <code>load/vllm_load_test.sh</code>.</li>
+          <li><strong>Other languages.</strong> English only. Luganda and Swahili were not evaluated: machine translations alone would not be a test, a native reviewer is needed.</li>
+          <li><strong>Access rights.</strong> This public table has no private rows, so who may see which district in a private system was not tested.</li>
+          <li><strong>Fine-tuning.</strong> A LoRA adapter stays a hypothesis, worth trying only if errors of the same kind persist after the validated queries are extended.</li>
+          <li><strong>Timings.</strong> Seconds shown next to a run are Mac seconds, given for honesty about what ran, not as a forecast for a server.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="byline">Built by Frederic de Lavenne de Choulot, The AI Pipe.</p>
+      <p class="sources">Data: Uganda National Examinations Board, <em>PLE 2020 Divisional Score Distribution Table by District</em> (published July 2021). Boundaries: OCHA COD-AB Uganda, Uganda Bureau of Statistics, CC BY-IGO. Every share, gap and regional figure here is our own calculation from the published counts, checked against the 810 printed percentages. Code under the MIT licence; the data keeps its own terms.</p>
+    </div>
+    <div class="reach">
+      <p>Questions or remarks in writing: <a href="mailto:frederic@theaipipe.com">frederic@theaipipe.com</a></p>
+      <p class="talk">If you prefer to talk: <a href="https://cal.theaipipe.com">cal.theaipipe.com</a></p>
+    </div>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

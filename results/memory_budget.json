@@ -1,0 +1,60 @@
+{
+ "scenario": "20 sequences x 4096 tokens, fp16 KV cache, 16 GiB card",
+ "status": "calculated from config.json, not measured",
+ "models": [
+  {
+   "name": "Qwen2.5-Coder-7B-Instruct",
+   "config": "Qwen_Qwen2.5-Coder-7B-Instruct.config.json",
+   "weights_repo": "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ",
+   "weights_bytes": 5570829760,
+   "weights_note": "official AWQ 4-bit",
+   "full_attention_layers": 28,
+   "linear_attention_layers": 0,
+   "kv_heads": 4,
+   "head_dim": 128,
+   "kv_bytes_per_token": 57344,
+   "weights_gib": 5.19,
+   "kv_cache_gib": 4.38,
+   "linear_state_gib": 0.0,
+   "total_gib": 9.56,
+   "fits_16gib": true,
+   "fits_vllm_default_0.9": true
+  },
+  {
+   "name": "Qwen3.5-4B",
+   "config": "Qwen_Qwen3.5-4B.config.json",
+   "weights_repo": "cyankiwi/Qwen3.5-4B-AWQ-4bit",
+   "weights_bytes": 4040461440,
+   "weights_note": "community AWQ 4-bit, includes the vision encoder",
+   "full_attention_layers": 8,
+   "linear_attention_layers": 24,
+   "kv_heads": 4,
+   "head_dim": 256,
+   "kv_bytes_per_token": 32768,
+   "weights_gib": 3.76,
+   "kv_cache_gib": 2.5,
+   "linear_state_gib": 0.96,
+   "total_gib": 7.22,
+   "fits_16gib": true,
+   "fits_vllm_default_0.9": true
+  },
+  {
+   "name": "Qwen3-8B",
+   "config": "Qwen_Qwen3-8B.config.json",
+   "weights_repo": "Qwen/Qwen3-8B-AWQ",
+   "weights_bytes": 6098581864,
+   "weights_note": "official AWQ 4-bit (reference point, not benched)",
+   "full_attention_layers": 36,
+   "linear_attention_layers": 0,
+   "kv_heads": 8,
+   "head_dim": 128,
+   "kv_bytes_per_token": 147456,
+   "weights_gib": 5.68,
+   "kv_cache_gib": 11.25,
+   "linear_state_gib": 0.0,
+   "total_gib": 16.93,
+   "fits_16gib": false,
+   "fits_vllm_default_0.9": false
+  }
+ ]
+}

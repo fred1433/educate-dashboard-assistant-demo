@@ -19,15 +19,20 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--approach", default="both", choices=["semantic", "text2sql", "both"])
     ap.add_argument("--ids", default="")
+    ap.add_argument("--questions", default="bench/questions.jsonl", help="bench/showcase.jsonl for the page's follow-up runs (not scored)")
     a = ap.parse_args()
     import mlx_lm
     from mlx_lm import load, generate
     from huggingface_hub import snapshot_download
 
-    path = snapshot_download(a.model)
-    revision = Path(path).name
-    model, tok = load(a.model)
-    qs = [json.loads(l) for l in open(ROOT / "bench/questions.jsonl")]
+    local = Path.home() / ".cache/educate-models" / a.model.replace("/", "--")
+    if (local / "REVISION").exists():  # downloaded by ranged requests (slow link); same files as the Hub revision
+        path, revision = str(local), (local / "REVISION").read_text().strip()
+    else:
+        path = snapshot_download(a.model)
+        revision = Path(path).name
+    model, tok = load(path)
+    qs = [json.loads(l) for l in open(ROOT / a.questions)]
     if a.ids:
         keep = {int(x) for x in a.ids.split(",")}
         qs = [q for q in qs if q["id"] in keep]
@@ -37,8 +42,9 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
     for appr in approaches:
         system = prompts.semantic_prompt() if appr == "semantic" else prompts.text2sql_prompt()
-        out = outdir / f"{slug}__{appr}.jsonl"
-        fh = open(out, "w") if not a.ids else open(outdir / f"{slug}__{appr}.partial.jsonl", "w")
+        tag = "" if a.questions.endswith("questions.jsonl") else "__showcase"
+        out = outdir / f"{slug}__{appr}{tag}.jsonl"
+        fh = open(out, "w") if not a.ids else open(outdir / f"{slug}__{appr}{tag}.partial.jsonl", "w")
         meta = {"model": a.model, "revision": revision, "engine": f"mlx-lm {mlx_lm.__version__}", "decoding": "greedy, max_tokens=320",
                 "machine": f"{platform.machine()} macOS {platform.mac_ver()[0]}", "approach": appr,
                 "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}

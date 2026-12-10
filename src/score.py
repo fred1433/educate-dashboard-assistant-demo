@@ -2,6 +2,7 @@
 
 Rules (applied to the final answer, not to the SQL text):
 - An answer "given" is any answer that shows a number or a district/region name.
+- value, count, values: more than 6 figures shown is not an answer to the question (a dump), and is wrong.
 - value: correct if one shown number equals the reference (counts exactly; shares within 0.05 point,
   accepted as a fraction or as a percent). count: the number, or the length of the listed names.
 - values: every reference value is shown. name: the first name shown is the reference.
@@ -38,11 +39,14 @@ def judge(ans, ref):
         return given, (not given)
     if not given:
         return False, False
+    if k in ("value", "count", "values") and len(nums) > 6:
+        # a dump of many figures is not an answer to a single-figure question, even if one of them matches
+        return True, k == "count" and bool(names) and len(set(names)) == ref["value"]
     if k == "value":
         isc = isinstance(ref["value"], int)
         return True, any(close(n, ref["value"], isc, ref.get("abs")) for n in nums)
     if k == "count":
-        return True, any(close(n, ref["value"], True) for n in nums) or (names and len(set(names)) == ref["value"])
+        return True, any(close(n, ref["value"], True) for n in nums) or bool(names and len(set(names)) == ref["value"])
     if k == "values":
         return True, all(any(close(n, r, isinstance(r, int)) for n in nums) for r in ref["values"])
     if k == "name":

@@ -122,9 +122,25 @@ def pages(con, where, params):
     return sorted({r[0] for r in con.execute(f"SELECT pdf_page FROM district_results WHERE {where}", params)})
 
 
+class _Logged:
+    """Keeps the SQL statements actually run, with their parameters, for display next to the answer."""
+    def __init__(self, con):
+        self.con, self.log = con, []
+
+    def execute(self, sql, params=()):
+        self.log.append({"sql": sql, "params": list(params)})
+        return self.con.execute(sql, params)
+
+
 def execute(plan, con=None):
-    """Run a validated plan. Returns a dict: status (answer|clarify|refuse), text, numbers, names, sql, pages."""
-    con = con or connect()
+    """Run a validated plan. Returns a dict: status (answer|clarify|refuse), text, numbers, names, sql_run, pages."""
+    lc = _Logged(con or connect())
+    res = _execute(plan, lc)
+    res["sql_run"] = [x for x in lc.log if "pdf_page" not in x["sql"] and "ORDER BY district" not in x["sql"]]
+    return res
+
+
+def _execute(plan, con):
     names = districts(con)
     intent = plan.get("intent")
     if intent == "clarify":
@@ -187,7 +203,7 @@ def execute(plan, con=None):
                 if not op:
                     raise Plan("bad direction")
                 rows = con.execute(f"SELECT * FROM ({grouped}) WHERE v {op} ? ORDER BY v", params + [nat]).fetchall()
-                ref_txt = f"national {label} {fmt(nat, kind)}"
+                ref_txt = f"national {label} ({fmt(nat, kind)})"
             else:
                 op = {"lt": "<", "gt": ">"}.get(spec.get("op"))
                 val = float(spec.get("value"))
@@ -195,14 +211,14 @@ def execute(plan, con=None):
                     raise Plan("bad op")
                 cut = val / 100 if kind in ("share", "gap") else val
                 rows = con.execute(f"SELECT * FROM ({grouped}) WHERE v {op} ? ORDER BY v", params + [cut]).fetchall()
-                ref_txt = f"scenario threshold {fmt(cut, kind)}"
+                ref_txt = f"scenario threshold of {fmt(cut, kind)} ({label})"
             scope = f" in {within} region" if within else ""
             word = "below" if op == "<" else "above"
             if spec.get("output") == "count":
-                return {"status": "answer", "text": f"PLE 2020: {len(rows)} districts{scope} {word} the {ref_txt}.",
+                return {"status": "answer", "text": f"PLE 2020: {len(rows)} districts{scope} are {word} the {ref_txt}.",
                         "numbers": [len(rows)], "names": [], "pages": [], "kind": "count"}
             return {"status": "answer",
-                    "text": f"PLE 2020: {len(rows)} districts{scope} {word} the {ref_txt}: " + ", ".join(f"{r[0].title()} {fmt(r[1], kind)}" for r in rows) + ".",
+                    "text": f"PLE 2020: {len(rows)} districts{scope} are {word} the {ref_txt}: " + ", ".join(f"{r[0].title()} {fmt(r[1], kind)}" for r in rows) + ".",
                     "names": [r[0] for r in rows], "numbers": [r[1] for r in rows] + [len(rows)], "pages": [], "kind": kind}
         raise Plan("unknown intent")
     except Plan as e:
