@@ -2,7 +2,7 @@
 
 Usage (always one local model at a time):
   python3 src/run_bench.py --model mlx-community/Qwen2.5-Coder-7B-Instruct-4bit [--approach semantic|text2sql|both] [--ids 1,2]
-Engine: MLX (mlx-lm) on Apple Silicon, greedy decoding, max 320 new tokens. This measures answer quality on a Mac.
+Engine: MLX (mlx-lm) on Apple Silicon, greedy decoding, max 600 new tokens. This measures answer quality on a Mac.
 It is not a vLLM measurement on a 16 GB GPU.
 """
 import argparse, json, platform, sys, time
@@ -45,7 +45,7 @@ def main():
         tag = "" if a.questions.endswith("questions.jsonl") else "__showcase"
         out = outdir / f"{slug}__{appr}{tag}.jsonl"
         fh = open(out, "w") if not a.ids else open(outdir / f"{slug}__{appr}{tag}.partial.jsonl", "w")
-        meta = {"model": a.model, "revision": revision, "engine": f"mlx-lm {mlx_lm.__version__}", "decoding": "greedy, max_tokens=320",
+        meta = {"model": a.model, "revision": revision, "engine": f"mlx-lm {mlx_lm.__version__}", "decoding": "greedy, max_tokens=600",
                 "machine": f"{platform.machine()} macOS {platform.mac_ver()[0]}", "approach": appr,
                 "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
         print(json.dumps(meta), file=sys.stderr)
@@ -56,7 +56,7 @@ def main():
             except TypeError:
                 prompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
             t0 = time.time()
-            raw = generate(model, tok, prompt=prompt, max_tokens=320, verbose=False)
+            raw = generate(model, tok, prompt=prompt, max_tokens=600, verbose=False)
             dt = time.time() - t0
             rec = {"id": q["id"], "q": q["q"], "raw": raw, "seconds": round(dt, 2), "meta": meta}
             if appr == "semantic":
