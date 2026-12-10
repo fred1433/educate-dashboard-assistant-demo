@@ -81,19 +81,20 @@ def metric_label(m):
 
 
 def area_where(area, names):
+    """Return (where, params, place label, key). The key names the place in the database: district, region or UGANDA."""
     lvl = (area or {}).get("level")
     if lvl == "national":
-        return "1=1", [], "Uganda"
+        return "1=1", [], "Uganda", "UGANDA"
     if lvl == "region":
         r = str(area.get("name", "")).strip().title()
         if r not in REGIONS:
             raise Plan("unknown_place")
-        return "region=?", [r], f"{r} region"
+        return "region=?", [r], f"{r} region", r
     if lvl == "district":
         d = str(area.get("name", "")).strip().upper().replace("-", " ")
         if d not in names:
             raise Plan("unknown_place")
-        return "district=?", [d], d.title()
+        return "district=?", [d], d.title(), d
     raise Plan("bad area")
 
 
@@ -152,31 +153,43 @@ def _execute(plan, con):
         m = plan.get("metric") or {}
         label = metric_label(m) if m.get("measure") else None
         if intent == "value":
-            where, params, place = area_where(plan.get("area"), names)
+            where, params, place, key = area_where(plan.get("area"), names)
             v, kind, nd = value_of(con, m, where, params)
             if v is None:
                 return {"status": "refuse", "reason": "undefined", "text": REFUSALS["undefined"], "numbers": [], "names": []}
             extra = f" ({fmt(nd[0], 'count')} of {fmt(nd[1], 'count')})" if nd and kind == "share" else ""
+            rows = [{"name": key, "value": v, "role": "value"}]
+            if extra:
+                rows += [{"name": key, "value": nd[0], "role": "component"}, {"name": key, "value": nd[1], "role": "component"}]
             return {"status": "answer", "text": f"{place}, PLE 2020: {label} = {fmt(v, kind)}{extra}.",
-                    "numbers": [v], "names": [], "sql": metric_sql(m), "pages": pages(con, where, params), "kind": kind}
+                    "numbers": [v], "names": [], "sql": metric_sql(m), "pages": pages(con, where, params), "kind": kind, "rows": rows}
         if intent == "compare":
             areas = plan.get("areas") or []
             if len(areas) != 2:
                 raise Plan("compare needs two areas")
-            out, nums, pg = [], [], set()
+            out, nums, pg, rows = [], [], set(), []
             for a in areas:
-                where, params, place = area_where(a, names)
+                where, params, place, key = area_where(a, names)
                 v, kind, _ = value_of(con, m, where, params)
                 out.append(f"{place} {fmt(v, kind)}"); nums.append(v); pg.update(pages(con, where, params))
+                rows.append({"name": key, "value": v, "role": "value"})
             diff = None if None in nums else nums[0] - nums[1]
             dtxt = f"; difference {fmt(diff, 'gap' if kind in ('share', 'gap') else kind)}" if diff is not None else ""
+            if diff is not None:
+                rows.append({"name": None, "value": diff, "role": "difference"})
             return {"status": "answer", "text": f"PLE 2020, {label}: " + " vs ".join(out) + dtxt + ".",
-                    "numbers": nums + ([diff] if diff is not None else []), "names": [], "pages": sorted(pg), "kind": kind}
+                    "numbers": nums + ([diff] if diff is not None else []), "names": [], "pages": sorted(pg), "kind": kind, "rows": rows}
         if intent in ("rank", "vs_national", "threshold"):
             spec = plan.get(intent) or {}
             within = spec.get("within")
+            if isinstance(within, dict):
+                # the region given as an object, {"level": "region", "name": "Central"}, as for an area.
+                # Before this fix (10 Dec 2026) it was read as a string and refused as an unknown place.
+                if within.get("level", "region") != "region":
+                    raise Plan("bad scope")
+                within = within.get("name")
             if within:
-                within = str(within).title()
+                within = str(within).strip().title()
                 if within not in REGIONS:
                     raise Plan("unknown_place")
             num, den, kind = metric_sql(m)
@@ -196,7 +209,7 @@ def _execute(plan, con):
                 txt = f"PLE 2020, {label}, {spec['order']} {n} {level}{'s' if n > 1 else ''}{scope}: " + ", ".join(
                     f"{r[0].title()} {fmt(r[1], kind)}" for r in rows) + "."
                 return {"status": "answer", "text": txt, "names": [r[0] for r in rows], "numbers": [r[1] for r in rows],
-                        "pages": [], "kind": kind}
+                        "pages": [], "kind": kind, "rows": [{"name": r[0], "value": r[1], "role": "value"} for r in rows]}
             if intent == "vs_national":
                 nat, _, _ = value_of(con, m, "1=1", [])
                 op = {"below": "<", "above": ">"}.get(spec.get("direction"))
@@ -204,6 +217,7 @@ def _execute(plan, con):
                     raise Plan("bad direction")
                 rows = con.execute(f"SELECT * FROM ({grouped}) WHERE v {op} ? ORDER BY v", params + [nat]).fetchall()
                 ref_txt = f"national {label} ({fmt(nat, kind)})"
+                ref_row = [{"name": "UGANDA", "value": nat, "role": "value"}]
             else:
                 op = {"lt": "<", "gt": ">"}.get(spec.get("op"))
                 val = float(spec.get("value"))
@@ -212,14 +226,17 @@ def _execute(plan, con):
                 cut = val / 100 if kind in ("share", "gap") else val
                 rows = con.execute(f"SELECT * FROM ({grouped}) WHERE v {op} ? ORDER BY v", params + [cut]).fetchall()
                 ref_txt = f"scenario threshold of {fmt(cut, kind)} ({label})"
+                ref_row = [{"name": None, "value": cut, "role": "threshold"}]
             scope = f" in {within} region" if within else ""
             word = "below" if op == "<" else "above"
             if spec.get("output") == "count":
                 return {"status": "answer", "text": f"PLE 2020: {len(rows)} districts{scope} are {word} the {ref_txt}.",
-                        "numbers": [len(rows)], "names": [], "pages": [], "kind": "count"}
+                        "numbers": [len(rows)], "names": [], "pages": [], "kind": "count",
+                        "rows": [{"name": None, "value": len(rows), "role": "count"}] + ref_row}
             return {"status": "answer",
                     "text": f"PLE 2020: {len(rows)} districts{scope} are {word} the {ref_txt}: " + ", ".join(f"{r[0].title()} {fmt(r[1], kind)}" for r in rows) + ".",
-                    "names": [r[0] for r in rows], "numbers": [r[1] for r in rows] + [len(rows)], "pages": [], "kind": kind}
+                    "names": [r[0] for r in rows], "numbers": [r[1] for r in rows] + [len(rows)], "pages": [], "kind": kind,
+                    "rows": [{"name": r[0], "value": r[1], "role": "value"} for r in rows] + [{"name": None, "value": len(rows), "role": "count"}] + ref_row}
         raise Plan("unknown intent")
     except Plan as e:
         reason = "unknown_place" if str(e) == "unknown_place" else "unsupported"
